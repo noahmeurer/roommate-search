@@ -44,6 +44,7 @@ p { line-height: 1.6; }
 .swipe-wrap { max-width: 490px; margin: 0 auto; }
 .swipe-head { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 10px; margin-bottom: 45px; }
 .swipe-head h1 { grid-column: 2; }
+.swipe-loading-message { color: var(--muted); text-align: center; }
 .undo { background: var(--paper); border: 1px solid var(--border); border-radius: 50px; padding: 7px 11px; color: var(--ink); display: inline-flex; justify-self: start; gap: 6px; align-items: center; font-size: .8rem; font-weight: 650; }
 .undo:hover:not(:disabled), .outline:hover { background: var(--plum-light); }
 .swipe-stage { position: relative; isolation: isolate; }
