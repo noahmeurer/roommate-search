@@ -6,7 +6,7 @@ const receivedDate = new Intl.DateTimeFormat("en", { month: "short", day: "numer
 
 export function SourceMark({ source }: { source: Source }) {
   return <span className={`source-mark source-${source}`} title={sourceLabels[source]} aria-label={sourceLabels[source]} role="img">
-    <img src={`/source-icons/${source}.${source === "flatfox" ? "svg" : "png"}`} alt="" />
+    <img src={`/source-icons/${source}.svg`} alt="" />
   </span>;
 }
 
