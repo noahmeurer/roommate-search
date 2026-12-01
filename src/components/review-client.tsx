@@ -136,7 +136,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     </div>
     {error && <p role="alert" className="form-error">{error}</p>}
     {state.cards.length === 0 ? <div className="empty"><h2>No {liked ? "Liked" : "Disliked"} Applications</h2><Link href="/swipe">Open Swipe</Link></div> :
-      <div className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
+      <div className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card} messageDialog>
         <div className="card-actions">
           <button className="outline" disabled={pending} onClick={() => perform(liked ? "dislike" : "like", card)}>{liked ? "Dislike" : "Like"}</button>
           <button className="text-button" disabled={pending} onClick={() => perform("clear", card)}>Return to Queue</button>

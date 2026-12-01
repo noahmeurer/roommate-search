@@ -79,7 +79,9 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await expect(invited.getByRole("heading",{name:"Sign In"})).toBeVisible();
 });
 
-test("an intake write reaches the swipe card, keeps the attachment notice, and updates decisions and charts", async ({ page }) => {
+for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+test(`an intake write and original messages work at ${viewport.width}px`, async ({ page }) => {
+  await page.setViewportSize(viewport);
   const admin = createClient(supabaseUrl,key,{auth:{persistSession:false}});
   const email = `intake-${randomUUID().slice(0,8)}@example.com`;
   const password = randomUUID();
@@ -104,7 +106,7 @@ test("an intake write reaches the swipe card, keeps the attachment notice, and u
   ]});
   await rpc("intake_save",{p_mailbox,p_run,p_message:"intro",p_result:{
     outcome:"accepted",is_application_email:true,display_name:"Sample Applicant",summary:"Studies optics.",
-    body_text:"I study optics.",age:24,work_or_studies:"Optics Student",
+    body_text:"I study optics. https://example.com/portfolio\n" + "More about me.\n".repeat(100),age:24,work_or_studies:"Optics Student",
   }});
   await rpc("intake_save",{p_mailbox,p_run,p_message:"followup",p_result:{
     outcome:"accepted",is_application_email:true,body_text:"Here is my presentation.",
@@ -125,11 +127,44 @@ test("an intake write reaches the swipe card, keeps the attachment notice, and u
   await expect(page.getByRole("heading",{name:"You’re Caught Up"})).toBeVisible();
   await page.getByRole("link",{name:"My Decisions",exact:true}).click();
   await expect(card.getByRole("heading",{name:"Sample Applicant"})).toBeVisible();
+  const original = card.getByRole("button",{name:/Original Messages/});
+  const originalHeight = await card.evaluate((element) => element.getBoundingClientRect().height);
+  await original.click();
+  const dialog = page.getByRole("dialog",{name:"Original Messages · Sample Applicant"});
+  const content = dialog.locator(".message-dialog-content");
+  expect(await content.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  const bounds = await dialog.boundingBox();
+  expect(bounds!.width).toBeLessThan(viewport.width);
+  expect(bounds!.height).toBeLessThan(viewport.height);
+  await content.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(dialog.getByText("Here is my presentation.")).toBeVisible();
+  await expect(dialog.getByText("Attachment included")).toBeVisible();
+  await expect(dialog.getByRole("link",{name:"https://example.com/portfolio"})).toHaveAttribute("href","https://example.com/portfolio");
+  await expect(dialog.getByRole("button",{name:"Close original messages"})).toBeFocused();
+  expect(await card.evaluate((element) => element.getBoundingClientRect().height)).toBe(originalHeight);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(original).toBeFocused();
+  await original.click();
+  await page.mouse.click(1,1);
+  await expect(dialog).not.toBeVisible();
+  await original.click();
+  await dialog.getByRole("button",{name:"Close original messages"}).click();
+  await expect(original).toBeFocused();
+  await card.getByRole("button",{name:"Dislike"}).click();
+  await page.getByRole("link",{name:"Disliked",exact:true}).click();
+  await card.getByRole("button",{name:/Original Messages/}).click();
+  await expect(page.getByRole("dialog",{name:"Original Messages · Sample Applicant"}).getByText("Here is my presentation.")).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("link",{name:"Dashboard"}).click();
   await expect(page.locator('[aria-label="Dec 1: WGZimmer 0, Flatfox 1"]')).toBeVisible();
   await expect(page.locator('[aria-label="Reviewed by You: 1"]')).toBeVisible();
-  await expect(page.locator('[aria-label="1 likes"]')).toBeVisible();
+  await expect(page.locator('[aria-label="1 dislikes"]')).toBeVisible();
+  await page.locator(".candidate > summary").click();
+  await page.locator(".rank-card summary").click();
+  await expect(page.locator(".rank-card").getByText("Here is my presentation.")).toBeVisible();
 });
+}
 
 test("the deployed intake route requires a credential and exposes only the two intake tools", async ({ request }) => {
   const url = new URL("/api/mcp",siteUrl);
