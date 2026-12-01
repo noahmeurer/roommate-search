@@ -55,6 +55,7 @@ export function DashboardContents({ state }: { state: ReviewState }) {
             <SourceMark source={card.source} />
             <b>{card.display_name ?? "Name Not Stated"}</b>
             <span className="ranking-votes">
+              {card.show_female_tag && <span className="female-indicator" aria-label="Female">F</span>}
               <span aria-label={`${card.likes} likes`}><Heart size={17} /> {card.likes}</span>
               <span aria-label={`${card.dislikes} dislikes`}><X size={17} /> {card.dislikes}</span>
             </span>
