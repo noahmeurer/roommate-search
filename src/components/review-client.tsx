@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Heart, RotateCcw, SkipForward, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApplicationCard } from "./cards";
 import type { Card, ReviewAction, ReviewState, View } from "@/lib/types";
 
@@ -10,15 +11,23 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   const [state, setState] = useState(initial);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [offset, setOffset] = useState(0);
   const inFlight = useRef(false);
-  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
+  const leaving = useRef(false);
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-200, 200], [-7, 7]);
+  const tint = useTransform(x, [-120, 0, 120], ["rgba(190, 60, 70, .2)", "rgba(190, 60, 70, 0)", "rgba(50, 150, 95, .2)"]);
+  const dragControls = useDragControls();
+  const reduceMotion = useReducedMotion();
   useEffect(() => { setState(initial); }, [initial]);
   const current = state.cards[0];
   const swipe = view === "swipe";
 
-  async function perform(action: ReviewAction, card?: Card) {
-    if (inFlight.current) return;
+  // A new card starts centered. This runs before the browser paints the new card.
+  useLayoutEffect(() => { x.stop(); x.set(0); }, [current?.id, x]);
+
+  // Returns true when the queue moved to a different first card.
+  async function perform(action: ReviewAction, card?: Card): Promise<boolean> {
+    if (inFlight.current) return false;
     inFlight.current = true;
     setPending(true);
     setError("");
@@ -34,7 +43,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       const response = await send().catch(send);
       if (response.status === 401) {
         window.location.assign("/login");
-        return;
+        return false;
       }
       if (!response.ok) throw new Error();
       const result = await response.json() as { status: string; state: ReviewState | null };
@@ -44,18 +53,30 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       } else if (!result.state) {
         window.location.reload();
       }
+      return !!result.state && result.state.cards[0]?.id !== card?.id;
     } catch {
       setError("Couldn’t save the decision. Try again or refresh the page.");
+      return false;
     } finally {
       inFlight.current = false;
       setPending(false);
-      setOffset(0);
     }
   }
 
-  function resetDrag() {
-    pointer.current = null;
-    setOffset(0);
+  // Slides the card off screen, saves the decision, and returns the card if the save fails.
+  async function decide(action: "like" | "dislike", card: Card) {
+    if (inFlight.current || leaving.current) return;
+    leaving.current = true;
+    try {
+      if (!reduceMotion) {
+        const direction = action === "like" ? 1 : -1;
+        await animate(x, direction * (window.innerWidth + 200), { duration: 0.22, ease: "easeIn" });
+      }
+      const advanced = await perform(action, card);
+      if (!advanced) animate(x, 0, { type: "spring", stiffness: 500, damping: 40 });
+    } finally {
+      leaving.current = false;
+    }
   }
 
   if (swipe) return <section className="swipe-wrap">
@@ -67,42 +88,40 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     {error && <p role="alert" className="form-error">{error}</p>}
     {current ? <>
       <div className={`swipe-stage ${state.cards.length > 1 ? "stacked" : ""}`}>
-        <div
+        <motion.div
+          key={current.id}
           className="drag-card"
-          style={{ transform: offset ? `translateX(${offset}px) rotate(${offset / 25}deg)` : undefined }}
+          style={{ x, rotate }}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.18 }}
+          drag="x"
+          dragControls={dragControls}
+          dragListener={false}
+          dragMomentum={false}
+          dragElastic={1}
           onPointerDown={(event) => {
             if (!event.isPrimary || event.button !== 0 || pending ||
               (event.target as HTMLElement).closest("a, button, summary, details[open]")) return;
-            pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-            event.currentTarget.setPointerCapture(event.pointerId);
+            dragControls.start(event);
           }}
-          onPointerMove={(event) => {
-            const start = pointer.current;
-            if (!start || start.id !== event.pointerId) return;
-            const x = event.clientX - start.x;
-            const y = event.clientY - start.y;
-            if (Math.abs(y) > 18 && Math.abs(y) > Math.abs(x)) resetDrag();
-            else setOffset(Math.max(-112, Math.min(112, x)));
-          }}
-          onPointerUp={(event) => {
-            const start = pointer.current;
-            resetDrag();
-            if (!start || start.id !== event.pointerId) return;
-            const x = event.clientX - start.x;
-            if (Math.abs(x) >= 70 && Math.abs(x) > Math.abs(event.clientY - start.y) * 1.2) {
-              void perform(x > 0 ? "like" : "dislike", current);
+          onDragEnd={(_, info) => {
+            const { x: dx, y: dy } = info.offset;
+            if (Math.abs(dx) >= 70 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              void decide(dx > 0 ? "like" : "dislike", current);
+            } else {
+              animate(x, 0, { type: "spring", stiffness: 500, damping: 40, velocity: info.velocity.x });
             }
           }}
-          onPointerCancel={resetDrag}
-          onLostPointerCapture={resetDrag}
         >
-          <ApplicationCard key={current.id} card={current} />
-        </div>
+          <ApplicationCard card={current} />
+          <motion.div className="swipe-tint" aria-hidden style={{ backgroundColor: tint }} />
+        </motion.div>
       </div>
       <div className="swipe-actions" aria-label="Review This Applicant">
-        <button className="vote-button dislike" disabled={pending} onClick={() => perform("dislike", current)}><X /> Dislike</button>
+        <button className="vote-button dislike" disabled={pending} onClick={() => decide("dislike", current)}><X /> Dislike</button>
         <button className="vote-button skip" disabled={pending} onClick={() => perform("skip", current)}><SkipForward /> Skip</button>
-        <button className="vote-button like" disabled={pending} onClick={() => perform("like", current)}><Heart /> Like</button>
+        <button className="vote-button like" disabled={pending} onClick={() => decide("like", current)}><Heart /> Like</button>
       </div>
     </> : <div className="empty"><h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
   </section>;
