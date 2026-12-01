@@ -48,6 +48,8 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   if (home.error) throw home.error;
   const organizer = await browser.newPage();
   const invited = await browser.newPage();
+  await invited.goto("/dashboard");
+  await expect(invited.getByRole("heading", { name: "Sign In" })).toBeVisible();
   await signIn(organizer,owner,ownerPassword);
   await organizer.getByRole("link",{name:"Organizer"}).click();
   const invite = organizer.locator("form").filter({has:organizer.getByRole("button",{name:"Generate Invitation"})});
@@ -71,11 +73,17 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await expect(invited.getByRole("alert")).toBeVisible();
   await signIn(invited,email,newPassword);
   await expect(invited.getByRole("heading",{name:"Swipe"})).toBeVisible();
+  await expect(invited.getByRole("link",{name:"Organizer",exact:true})).toHaveCount(0);
+  await invited.goto("/organizer");
+  await expect(invited).toHaveURL("/swipe");
+  await invited.getByRole("link",{name:"Dashboard"}).click();
+  await expect(invited.getByRole("heading",{name:"Review Coverage"})).toBeVisible();
+  await expect(invited.getByRole("link",{name:"Dashboard"})).toHaveAttribute("aria-current","page");
 
   await organizer.reload();
   await organizer.getByRole("button",{name:"Revoke Access"}).click();
   await expect(organizer.getByText("Access Revoked")).toBeVisible();
-  await invited.goto("/dashboard");
+  await invited.getByRole("link",{name:"Swipe",exact:true}).click();
   await expect(invited.getByRole("heading",{name:"Sign In"})).toBeVisible();
 });
 
@@ -181,4 +189,68 @@ test("the deployed intake route requires a credential and exposes only the two i
     const {tools} = await client.listTools();
     expect(tools.map((tool)=>tool.name).sort()).toEqual(["get_unprocessed_emails","save_email_decision"]);
   } finally { await client.close(); }
+});
+
+test("tab navigation responds while a destination is held and honors interruption and history", async ({ page }) => {
+  const admin = createClient(supabaseUrl, key, { auth: { persistSession: false } });
+  const email = `navigation-${randomUUID().slice(0, 8)}@example.com`;
+  const password = randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error) throw error;
+  const home = await admin.rpc("bootstrap_roommate_search", {
+    p_account: email, p_owner: data.user.id, p_owner_name: "Test Organizer", p_household_name: "Test Household",
+    p_wg: "test-wg", p_flat: "test-flat", p_wg_date: null, p_flat_date: null,
+  });
+  if (home.error) throw home.error;
+
+  let releaseDashboard!: () => void;
+  const dashboardResponse = new Promise<void>((resolve) => { releaseDashboard = resolve; });
+  await page.route((url) => url.pathname === "/dashboard", async (route) => {
+    await dashboardResponse;
+    await route.continue();
+  });
+
+  await signIn(page, email, password);
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const dashboard = nav.getByRole("link", { name: "Dashboard", exact: true });
+  const decisions = nav.getByRole("link", { name: "My Decisions", exact: true });
+  await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toBeVisible();
+  await dashboard.evaluate((node) => {
+    node.addEventListener("click", () => performance.mark("dashboard-click"), { once: true });
+  });
+  try {
+    await dashboard.click();
+    await expect(dashboard.getByRole("status")).toHaveText("Loading Dashboard");
+    await expect(dashboard.locator("[data-pending]")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Review Coverage" })).toHaveCount(0);
+    const feedbackMs = await page.evaluate(() => performance.measure("dashboard-feedback", "dashboard-click").duration);
+    test.info().annotations.push({ type: "click-to-feedback", description: `${Math.round(feedbackMs)} ms with dashboard held` });
+
+    await decisions.click();
+    await expect(page.getByRole("heading", { name: "No Liked Applications" })).toBeVisible();
+    await expect(decisions).toHaveAttribute("aria-current", "page");
+    await expect(dashboard.getByRole("status")).toHaveText("");
+  } finally {
+    releaseDashboard();
+  }
+  await page.unrouteAll({ behavior: "wait" });
+  await expect(page).toHaveURL("/my-decisions");
+  await page.goBack();
+  await expect(nav.getByRole("link", { name: "Swipe" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toBeVisible();
+  await page.goForward();
+  await expect(decisions).toHaveAttribute("aria-current", "page");
+
+  await dashboard.evaluate((node) => {
+    node.addEventListener("click", () => performance.mark("dashboard-content-click"), { once: true });
+  });
+  await dashboard.click();
+  await expect(page.getByRole("heading", { name: "Review Coverage" })).toBeVisible();
+  const contentMs = await page.evaluate(() => performance.measure("dashboard-content", "dashboard-content-click").duration);
+  test.info().annotations.push({ type: "click-to-content", description: `${Math.round(contentMs)} ms for dashboard` });
+  await expect(dashboard).toHaveAttribute("aria-current", "page");
+
+  await page.goto("/my-decisions?show=disliked");
+  await expect(decisions).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "No Disliked Applications" })).toBeVisible();
 });

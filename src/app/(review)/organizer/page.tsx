@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { revokeMember } from "@/app/actions";
 import { ShareLinkForm } from "@/components/auth-forms";
-import { Shell } from "@/components/shell";
 import { requireMember, service } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +10,7 @@ export default async function Organizer() {
   if (member.role !== "organizer") redirect("/swipe");
   const { data: members, error } = await service().from("memberships")
     .select("id,display_name,active,role").eq("household_id", member.household_id).order("display_name");
-  return <Shell member={member} current="organizer">
+  return <>
     <h1>Organizer</h1>
     <div className="panel-grid">
       <section className="panel"><h2>Invite a Roommate</h2><ShareLinkForm type="invite" /></section>
@@ -27,5 +26,5 @@ export default async function Organizer() {
         </form>}
       </li>)}</ul>
     </section>
-  </Shell>;
+  </>;
 }

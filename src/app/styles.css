@@ -32,13 +32,25 @@ p { line-height: 1.6; }
 .brand-icon { width: 24px; height: 27px; display: grid; grid-template-columns: repeat(2, 1fr); padding: 4px; gap: 2px; border: 1.5px solid var(--ink); border-radius: 10px 10px 6px 6px; transform: rotate(-8deg); }
 .brand-icon i { background: var(--ink); border-radius: 1px; }
 .header nav { display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 40px; }
-.header nav a { white-space: nowrap; padding: .52rem .83rem; color: var(--muted); border-radius: 40px; font-size: .84rem; font-weight: 650; }
+.header nav a { position: relative; white-space: nowrap; padding: .52rem .83rem; color: var(--muted); border-radius: 40px; font-size: .84rem; font-weight: 650; }
 .header nav a[aria-current] { background: var(--ink); color: white; }
 .header nav a:not([aria-current]):hover { background: var(--canvas); color: var(--ink); }
+.navigation-indicator { position: absolute; inset: auto .8rem .25rem; height: 2px; border-radius: 2px; background: currentColor; visibility: hidden; pointer-events: none; }
+.navigation-indicator[data-pending] { visibility: visible; }
 .signout { justify-self: end; display: flex; align-items: center; gap: 12px; font-size: .83rem; }
 .signout span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 115px; }
 .text-button { padding: 0; border: 0; background: transparent; color: var(--plum); font-weight: 650; line-height: 1.4; }
 .content { max-width: 1140px; margin: auto; padding: 45px 32px 64px; }
+.screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.loading-heading { margin-bottom: 34px; }
+.loading-panel { background: #ebe8e7; border: 1px solid var(--border); border-radius: 21px; animation: loading-pulse 1.8s ease-in-out infinite; }
+.loading-swipe { min-height: 300px; border-radius: 24px; }
+.loading-decisions { min-height: 180px; }
+.loading-detail { min-height: 210px; }
+.loading-wide { min-height: 120px; margin-top: 19px; }
+.loading-tabs span { padding: 7px 16px; color: var(--muted); font-weight: 660; }
+@keyframes loading-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .loading-panel { animation: none; } }
 .content > h1, .page-heading { margin-bottom: 34px; }
 .swipe-wrap { max-width: 490px; margin: 0 auto; }
 .swipe-head { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 10px; margin-bottom: 45px; }
