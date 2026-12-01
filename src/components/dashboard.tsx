@@ -1,8 +1,8 @@
 import { ChevronDown, Heart, X } from "lucide-react";
 import { ApplicationCard, SourceMark } from "./cards";
 import type { ReviewState } from "@/lib/types";
+import { formatApplicationTime } from "@/lib/application-time";
 
-const lastApplicationDate = new Intl.DateTimeFormat("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Zurich" });
 const dayLabel = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export function DashboardContents({ state }: { state: ReviewState }) {
@@ -21,7 +21,7 @@ export function DashboardContents({ state }: { state: ReviewState }) {
     <div className="panel-grid charts">
       <section className="panel" aria-label="Application Volume">
         <div className="panel-heading"><h2>Application Volume</h2>
-          {latestApplication && <span className="received">Last updated <time dateTime={latestApplication}>{lastApplicationDate.format(new Date(latestApplication))}</time></span>}
+          {latestApplication && <span className="received">Last Updated: <time dateTime={latestApplication}>{formatApplicationTime(latestApplication)}</time></span>}
         </div>
         <div className="legend"><span><i className="wg-bar" /> WGZimmer</span><span><i className="flat-bar" /> Flatfox</span></div>
         {dates.length ? <div className="chart-scroll"><div className="volume-chart">
