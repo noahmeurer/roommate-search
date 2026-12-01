@@ -39,6 +39,7 @@ p { line-height: 1.6; }
 .signout span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 115px; }
 .text-button { padding: 0; border: 0; background: transparent; color: var(--plum); font-weight: 650; line-height: 1.4; }
 .content { max-width: 1140px; margin: auto; padding: 45px 32px 64px; }
+.loading-message { color: var(--muted); margin-top: 24px; }
 .content > h1, .page-heading { margin-bottom: 34px; }
 .swipe-wrap { max-width: 490px; margin: 0 auto; }
 .swipe-head { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 10px; margin-bottom: 45px; }

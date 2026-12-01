@@ -71,11 +71,14 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await expect(invited.getByRole("alert")).toBeVisible();
   await signIn(invited,email,newPassword);
   await expect(invited.getByRole("heading",{name:"Swipe"})).toBeVisible();
+  await invited.getByRole("link",{name:"Dashboard"}).click();
+  await expect(invited.getByRole("heading",{name:"Dashboard"})).toBeVisible();
+  await expect(invited.getByRole("link",{name:"Dashboard"})).toHaveAttribute("aria-current","page");
 
   await organizer.reload();
   await organizer.getByRole("button",{name:"Revoke Access"}).click();
   await expect(organizer.getByText("Access Revoked")).toBeVisible();
-  await invited.goto("/dashboard");
+  await invited.getByRole("link",{name:"Swipe",exact:true}).click();
   await expect(invited.getByRole("heading",{name:"Sign In"})).toBeVisible();
 });
 
