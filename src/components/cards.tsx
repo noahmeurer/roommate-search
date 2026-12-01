@@ -53,7 +53,7 @@ function OriginalMessages({ card, dialog }: { card: Card; dialog: boolean }) {
         }
       }}>
       <div className="message-dialog-heading">
-        <h2 id={titleId}>{label} · {card.display_name ?? "Name Not Stated"}</h2>
+        <h2 id={titleId}>{card.display_name ?? "Name Not Stated"}</h2>
         <button className="message-dialog-close" aria-label="Close original messages" autoFocus onClick={() => dialogRef.current?.close()}><X size={20} /></button>
       </div>
       <div className="message-dialog-content">{contents}</div>

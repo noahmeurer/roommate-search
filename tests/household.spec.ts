@@ -130,7 +130,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   const original = card.getByRole("button",{name:/Original Messages/});
   const originalHeight = await card.evaluate((element) => element.getBoundingClientRect().height);
   await original.click();
-  const dialog = page.getByRole("dialog",{name:"Original Messages · Sample Applicant"});
+  const dialog = page.getByRole("dialog",{name:"Sample Applicant"});
   const content = dialog.locator(".message-dialog-content");
   expect(await content.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
   const bounds = await dialog.boundingBox();
@@ -154,7 +154,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await card.getByRole("button",{name:"Dislike"}).click();
   await page.getByRole("link",{name:"Disliked",exact:true}).click();
   await card.getByRole("button",{name:/Original Messages/}).click();
-  await expect(page.getByRole("dialog",{name:"Original Messages · Sample Applicant"}).getByText("Here is my presentation.")).toBeVisible();
+  await expect(page.getByRole("dialog",{name:"Sample Applicant"}).getByText("Here is my presentation.")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("link",{name:"Dashboard"}).click();
   await expect(page.locator('[aria-label="Dec 1: WGZimmer 0, Flatfox 1"]')).toBeVisible();
