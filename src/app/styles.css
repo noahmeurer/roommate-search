@@ -53,10 +53,9 @@ p { line-height: 1.6; }
 .swipe-stage .application-card { min-height: 385px; }
 .source-mark { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border: 4px solid white; border-radius: 50%; font-size: 1.12rem; letter-spacing: -.075em; line-height: 1; box-shadow: 0 5px 10px #21182321; }
 .application-card > .source-mark { position: absolute; left: 50%; top: -27px; transform: translateX(-50%); }
-.source-wgzimmer { background: #20201d; color: white; }
-.source-wgzimmer b span { color: #e5a16b; }
-.source-flatfox { background: #ffdfd1; color: #96432f; }
-.source-mark svg { width: 29px; height: 29px; }
+.source-mark { background: white; }
+.source-mark img { width: 32px; height: 32px; object-fit: contain; }
+.source-wgzimmer img { transform: scale(1.3); }
 .card-meta { position: absolute; top: 18px; right: 21px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .received { color: var(--muted); font-size: .82rem; }
 .application-card.has-female-tag { padding-top: 88px; }
@@ -122,7 +121,7 @@ summary::-webkit-details-marker { display: none; }
 .candidate { border: 1px solid var(--border); border-radius: 12px; background: white; margin-bottom: 7px; }
 .candidate > summary { padding: 9px 13px; display: flex; align-items: center; gap: 11px; }
 .candidate .source-mark { width: 32px; height: 32px; font-size: .75rem; border-width: 2px; box-shadow: none; }
-.candidate .source-mark svg { width: 19px; height: 19px; }
+.candidate .source-mark img { width: 19px; height: 19px; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
