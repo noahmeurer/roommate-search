@@ -1,10 +1,13 @@
 import { ChevronDown, Heart, X } from "lucide-react";
 import { ApplicationCard, SourceMark } from "./cards";
 import type { ReviewState } from "@/lib/types";
+import { formatApplicationTime } from "@/lib/application-time";
 
 const dayLabel = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export function DashboardContents({ state }: { state: ReviewState }) {
+  const latestApplication = state.cards.reduce<string | null>((latest, card) =>
+    !latest || Date.parse(card.received_at) > Date.parse(latest) ? card.received_at : latest, null);
   const volume = state.volume ?? [];
   const dates = [...new Set(volume.map((point) => point.day))];
   const byDay = new Map(volume.map((point) => [`${point.day}/${point.source}`, point.count]));
@@ -16,8 +19,10 @@ export function DashboardContents({ state }: { state: ReviewState }) {
   ] as const;
   return <>
     <div className="panel-grid charts">
-      <section className="panel" aria-label="Applications by Day">
-        <h2>Applications by Day</h2>
+      <section className="panel" aria-label="Application Volume">
+        <div className="panel-heading"><h2>Application Volume</h2>
+          {latestApplication && <span className="received">Last Updated: <time dateTime={latestApplication}>{formatApplicationTime(latestApplication)}</time></span>}
+        </div>
         <div className="legend"><span><i className="wg-bar" /> WGZimmer</span><span><i className="flat-bar" /> Flatfox</span></div>
         {dates.length ? <div className="chart-scroll"><div className="volume-chart">
           {dates.map((day) => {

@@ -126,7 +126,9 @@ test("an intake write reaches the swipe card, keeps the attachment notice, and u
   await page.getByRole("link",{name:"My Decisions",exact:true}).click();
   await expect(card.getByRole("heading",{name:"Sample Applicant"})).toBeVisible();
   await page.getByRole("link",{name:"Dashboard"}).click();
-  await expect(page.locator('[aria-label="Dec 1: WGZimmer 0, Flatfox 1"]')).toBeVisible();
+  const volume = page.getByRole("region", { name: "Application Volume" });
+  await expect(volume.getByText(/Last Updated: (1 Dec, )?00:30/)).toBeVisible();
+  await expect(volume.locator('[aria-label="Dec 1: WGZimmer 0, Flatfox 1"]')).toBeVisible();
   await expect(page.locator('[aria-label="Reviewed by You: 1"]')).toBeVisible();
   await expect(page.locator('[aria-label="1 likes"]')).toBeVisible();
 });
