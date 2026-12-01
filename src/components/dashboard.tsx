@@ -37,10 +37,10 @@ export function DashboardContents({ state }: { state: ReviewState }) {
       </section>
       <section className="panel" aria-label="Review Coverage">
         <h2>Review Coverage</h2>
-        <div className="legend"><span><i className="all-bar" /> All</span><span><i className="you-bar" /> You</span></div>
+        <div className="legend"><span><i className="you-bar" /> You</span><span><i className="all-bar" /> All</span></div>
         <div className="coverage">{categories.map(([label, all, you]) => <div className="coverage-row" key={label}>
           <h3>{label}</h3>
-          <div className="tracks">{[["All", "all-bar", all], ["You", "you-bar", you]].map(([who, style, value]) =>
+          <div className="tracks">{[["You", "you-bar", you], ["All", "all-bar", all]].map(([who, style, value]) =>
             <div className="track-line" key={who} aria-label={`${label} by ${who}: ${value}`}>
               <div className="track"><span className={String(style)} style={{ width: `${Number(value) / Math.max(1, stats.total) * 100}%` }} /></div>
               <b>{value}</b>
