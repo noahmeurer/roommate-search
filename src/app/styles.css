@@ -55,6 +55,7 @@ p { line-height: 1.6; }
 .application-card > .source-mark { position: absolute; left: 50%; top: -27px; transform: translateX(-50%); }
 .source-mark { background: white; }
 .source-mark img { width: 32px; height: 32px; object-fit: contain; }
+.source-wgzimmer img { transform: scale(1.3); }
 .card-meta { position: absolute; top: 18px; right: 21px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .received { color: var(--muted); font-size: .82rem; }
 .application-card.has-female-tag { padding-top: 88px; }
