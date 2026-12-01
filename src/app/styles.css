@@ -46,7 +46,8 @@ p { line-height: 1.6; }
 .undo { background: var(--paper); border: 1px solid var(--border); border-radius: 50px; padding: 7px 11px; color: var(--ink); display: inline-flex; justify-self: start; gap: 6px; align-items: center; font-size: .8rem; font-weight: 650; }
 .undo:hover:not(:disabled), .outline:hover { background: var(--plum-light); }
 .swipe-stage { position: relative; isolation: isolate; }
-.swipe-stage.stacked::before { content: ""; position: absolute; z-index: -1; inset: 15px 12px -8px; border: 1px solid var(--border); border-radius: 24px; background: #efedea; }
+.covered-card { position: absolute; z-index: -1; inset: 0 12px -8px; display: flex; clip-path: inset(0 0 -8px); }
+.covered-card .application-card { width: 100%; }
 .drag-card { position: relative; touch-action: pan-y; }
 .swipe-tint { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; }
 .application-card { position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--border); border-radius: 24px; padding: 60px 29px 24px; box-shadow: 0 8px 28px #21182309; min-width: 0; }
