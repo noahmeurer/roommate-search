@@ -92,5 +92,5 @@ export async function revokeMember(form: FormData) {
   if (member.role !== "organizer" || !id.success || id.data === member.id) return;
   await service().from("memberships").update({ active: false })
     .eq("household_id", member.household_id).eq("id", id.data).eq("role", "roommate");
-  redirect("/organizer");
+  redirect("/manage-household");
 }
