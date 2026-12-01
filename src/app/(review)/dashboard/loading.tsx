@@ -1,2 +1,2 @@
 import { PageLoading } from "@/components/page-loading";
-export default function Loading() { return <PageLoading title="Dashboard" />; }
+export default function Loading() { return <PageLoading page="dashboard" />; }

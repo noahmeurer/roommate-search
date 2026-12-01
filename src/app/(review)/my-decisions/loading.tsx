@@ -1,2 +1,2 @@
 import { PageLoading } from "@/components/page-loading";
-export default function Loading() { return <PageLoading title="My Decisions" />; }
+export default function Loading() { return <PageLoading page="decisions" />; }
