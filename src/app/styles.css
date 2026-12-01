@@ -96,8 +96,9 @@ summary::-webkit-details-marker { display: none; }
 .panel-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 19px; }
 .panel { min-width: 0; background: white; border: 1px solid var(--border); border-radius: 21px; padding: 24px; }
 .panel h2 { margin-bottom: 14px; }
-.panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
-.panel-heading h2 { margin-bottom: 0; }
+.volume-panel { position: relative; }
+.volume-panel.has-update-time { padding-top: 42px; }
+.volume-updated { position: absolute; top: 18px; right: 18px; }
 .legend { display: flex; gap: 15px; font-size: .82rem; color: var(--muted); }
 .legend span { display: flex; gap: 6px; align-items: center; }
 .legend i { width: 9px; height: 9px; border-radius: 3px; }

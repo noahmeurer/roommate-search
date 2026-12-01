@@ -19,10 +19,9 @@ export function DashboardContents({ state }: { state: ReviewState }) {
   ] as const;
   return <>
     <div className="panel-grid charts">
-      <section className="panel" aria-label="Application Volume">
-        <div className="panel-heading"><h2>Application Volume</h2>
-          {latestApplication && <span className="received">Last Updated: <time dateTime={latestApplication}>{formatApplicationTime(latestApplication)}</time></span>}
-        </div>
+      <section className={`panel volume-panel${latestApplication ? " has-update-time" : ""}`} aria-label="Application Volume">
+        {latestApplication && <span className="received volume-updated">Last Updated: <time dateTime={latestApplication}>{formatApplicationTime(latestApplication)}</time></span>}
+        <h2>Application Volume</h2>
         <div className="legend"><span><i className="wg-bar" /> WGZimmer</span><span><i className="flat-bar" /> Flatfox</span></div>
         {dates.length ? <div className="chart-scroll"><div className="volume-chart">
           {dates.map((day) => {
