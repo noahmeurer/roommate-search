@@ -19,7 +19,7 @@ The browser tests use Google Chrome by default and require the local Supabase Au
 
 Deploy the Next.js site on Vercel. Apply the migrations to the dedicated Supabase project and disable public signup in its Auth settings. Set the Auth site address to the deployed address and allow the exact `/auth/setup` return address. Configure the Vercel environment from `.env.example` using server-side secrets. Keep the database service key, Gmail credentials, and intake bearer token in the deployment environment.
 
-Set the organizer email and display name, the Gmail mailbox, and the platform listing identifiers. Set confirmed listing dates with a time-zone offset. If a posting timestamp is unavailable, discovery searches current inbox mail and the two providers' archives, then uses the active listing identifiers to scope acceptance. Run the bootstrap script with the production environment loaded locally and open its one-time setup link. The Organizer screen generates links for other roommates and password recovery.
+Set the organizer email and display name, the Gmail mailbox, and the platform listing identifiers. Set confirmed listing dates with a time-zone offset. If a posting timestamp is unavailable, discovery searches current inbox mail and archived mail indexed under the active listing identifiers, then checks source evidence before accepting an application. Run the bootstrap script with the production environment loaded locally and open its one-time setup link. The Organizer screen generates links for other roommates and password recovery.
 
 ```sh
 node --env-file=.env.production.local scripts/bootstrap.mjs

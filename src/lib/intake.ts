@@ -47,13 +47,22 @@ async function gmailSession() {
   async function gmail<T>(path: string, query?: URLSearchParams, body?: object): Promise<T> {
     const url = new URL("https://gmail.googleapis.com/gmail/v1/users/me/" + path);
     if (query) url.search = query.toString();
-    const result = await fetch(url, {
-      method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined,
-      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-      cache: "no-store",
-    });
-    if (!result.ok) throw new GmailError(result.status);
-    return result.json();
+    for (let attempt = 0; ; attempt++) {
+      const result = await fetch(url, {
+        method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined,
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        cache: "no-store",
+      });
+      if (result.ok) return result.json();
+      const payload = result.status === 403 ? await result.json().catch(() => null) : null;
+      const rateLimited = result.status === 429 || payload?.error?.errors?.some(
+        (item: { reason: string }) => ["rateLimitExceeded", "userRateLimitExceeded"].includes(item.reason),
+      );
+      if (attempt >= 4 || (!rateLimited && result.status < 500)) throw new GmailError(result.status);
+      const retryAfter = Number(result.headers.get("Retry-After"));
+      const delay = Math.min(15_000, Math.max(retryAfter * 1000 || 0, 500 * 2 ** attempt));
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
   }
   const profile = await gmail<Profile>("profile");
   if (profile.emailAddress.toLowerCase() !== setting("GMAIL_ACCOUNT").toLowerCase()) {
@@ -69,8 +78,9 @@ const messagePath = (id: string) => `messages/${encodeURIComponent(id)}`;
 
 async function registerMessages(session: GmailSession, ids: string[], cursor: string | null) {
   const { gmail, settings } = session;
-  for (let i = 0; i < ids.length; i += 10) {
-    const messages = await Promise.all(ids.slice(i, i + 10).map(async (id) => {
+  const batchSize = 4;
+  for (let i = 0; i < ids.length; i += batchSize) {
+    const messages = await Promise.all(ids.slice(i, i + batchSize).map(async (id) => {
       try {
         return await gmail<GmailMessage>(messagePath(id), new URLSearchParams({ format: "full" }));
       } catch (error) {
@@ -115,9 +125,10 @@ async function discover(session: GmailSession) {
     }
   }
   const dated = settings.listings.flatMap((listing) => listing.posted_at ? [Date.parse(listing.posted_at) / 1000] : []);
+  const listingQueries = settings.listings.map((listing) => `"${listing.source_listing_id.replace(/[^\w-]/g, "")}"`);
   const archiveQuery = dated.length === settings.listings.length
     ? `{in:inbox after:${Math.trunc(Math.min(...dated))}}`
-    : "{in:inbox from:wgzimmer.ch from:user.flatfox.ch}";
+    : `{in:inbox ${listingQueries.join(" ")}}`;
   do {
     const query = new URLSearchParams({ q: `${archiveQuery} -in:spam -in:trash -in:sent -in:drafts`, maxResults: "500" });
     if (page) query.set("pageToken", page);
