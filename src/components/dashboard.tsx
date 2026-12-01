@@ -1,0 +1,72 @@
+import { ChevronDown, Heart, X } from "lucide-react";
+import { ApplicationCard, SourceMark } from "./cards";
+import type { ReviewState } from "@/lib/types";
+
+const dayLabel = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+
+export function DashboardContents({ state }: { state: ReviewState }) {
+  const volume = state.volume ?? [];
+  const dates = [...new Set(volume.map((point) => point.day))];
+  const byDay = new Map(volume.map((point) => [`${point.day}/${point.source}`, point.count]));
+  const volumeMax = Math.max(1, ...volume.map((point) => point.count));
+  const stats = state.coverage ?? { all_reviewed: 0, you_reviewed: 0, total: 0 };
+  const categories = [
+    ["Reviewed", stats.all_reviewed, stats.you_reviewed],
+    ["Unreviewed", stats.total - stats.all_reviewed, stats.total - stats.you_reviewed],
+  ] as const;
+  return <>
+    <div className="panel-grid charts">
+      <section className="panel" aria-label="Applications by Day">
+        <h2>Applications by Day</h2>
+        <div className="legend"><span><i className="wg-bar" /> WGZimmer</span><span><i className="flat-bar" /> Flatfox</span></div>
+        {dates.length ? <div className="chart-scroll"><div className="volume-chart">
+          {dates.map((day) => {
+            const wg = byDay.get(day + "/wgzimmer") ?? 0;
+            const flat = byDay.get(day + "/flatfox") ?? 0;
+            const label = dayLabel.format(new Date(day));
+            return <div key={day} className="volume-day" aria-label={`${label}: WGZimmer ${wg}, Flatfox ${flat}`}>
+              <div className="volume-bars">
+                {[["wg-bar", wg], ["flat-bar", flat]].map(([style, value]) =>
+                  <span key={style} className={String(style)} style={{ height: `${Number(value) / volumeMax * 100}%` }}>
+                    {Number(value) > 0 && <b>{value}</b>}
+                  </span>)}
+              </div><small>{label}</small>
+            </div>;
+          })}
+        </div></div> : <p className="muted">Applications will appear here once they’re imported.</p>}
+      </section>
+      <section className="panel" aria-label="Review Coverage">
+        <h2>Review Coverage</h2>
+        <div className="legend"><span><i className="all-bar" /> All</span><span><i className="you-bar" /> You</span></div>
+        <div className="coverage">{categories.map(([label, all, you]) => <div className="coverage-row" key={label}>
+          <h3>{label}</h3>
+          <div className="tracks">{[["All", "all-bar", all], ["You", "you-bar", you]].map(([who, style, value]) =>
+            <div className="track-line" key={who} aria-label={`${label} by ${who}: ${value}`}>
+              <div className="track"><span className={String(style)} style={{ width: `${Number(value) / Math.max(1, stats.total) * 100}%` }} /></div>
+              <b>{value}</b>
+            </div>)}</div>
+        </div>)}</div>
+      </section>
+    </div>
+    <section className="ranking"><h2>Candidate Ranking</h2>
+      {state.cards.length === 0 ? <p className="muted">No applications yet.</p> : state.cards.map((card) =>
+        <details className="candidate" key={card.id}>
+          <summary>
+            <SourceMark source={card.source} />
+            <b>{card.display_name ?? "Name Not Stated"}</b>
+            <span className="ranking-votes">
+              <span aria-label={`${card.likes} likes`}><Heart size={17} /> {card.likes}</span>
+              <span aria-label={`${card.dislikes} dislikes`}><X size={17} /> {card.dislikes}</span>
+            </span>
+            <ChevronDown size={18} />
+          </summary>
+          <div className="rank-card"><ApplicationCard card={card} />
+            {card.named_votes && <section className="named-votes"><h3>Roommate Decisions</h3>
+              <ul>{card.named_votes.map((vote, i) => <li key={i}>{vote.name} <span>{vote.state === "liked" ? "Liked" : "Disliked"}</span></li>)}</ul>
+            </section>}
+          </div>
+        </details>
+      )}
+    </section>
+  </>;
+}

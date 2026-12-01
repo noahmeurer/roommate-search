@@ -1,0 +1,43 @@
+{
+  "name": "roommate-search",
+  "version": "1.0.0",
+  "description": "Private roommate application review",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "bootstrap": "node --env-file-if-exists=.env.local scripts/bootstrap.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noahmeurer/roommate-search.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/noahmeurer/roommate-search/issues"
+  },
+  "homepage": "https://github.com/noahmeurer/roommate-search#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "lucide-react": "1.85.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "private": true
+}

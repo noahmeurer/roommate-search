@@ -1,0 +1,13 @@
+/private/
+/.env*
+!/.env.example
+/node_modules/
+/.next/
+/out/
+/playwright-report/
+/test-results/
+/.vercel/
+/supabase/.temp/
+/supabase/.branches/
+next-env.d.ts
+*.tsbuildinfo
