@@ -22,12 +22,14 @@ function MessageText({ text }: { text: string }) {
 }
 
 export function ApplicationCard({ card, children }: { card: Card; children?: React.ReactNode }) {
-  return <article className="application-card">
+  return <article className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}>
     <SourceMark source={card.source} />
-    <time className="received" dateTime={card.received_at}>{receivedDate.format(new Date(card.received_at))}</time>
+    <div className="card-meta">
+      <time className="received" dateTime={card.received_at}>{receivedDate.format(new Date(card.received_at))}</time>
+      {card.show_female_tag && <span className="female-tag">Female</span>}
+    </div>
     <div className="profile-head">
       <h2>{card.display_name ?? "Name Not Stated"}</h2>
-      {card.show_female_tag && <span className="female-tag">Female</span>}
     </div>
     <dl className="profile-facts">
       <div><dt>Age</dt><dd>{card.age ?? "—"}</dd></div>
