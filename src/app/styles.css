@@ -56,7 +56,9 @@ p { line-height: 1.6; }
 .source-wgzimmer b span { color: #e5a16b; }
 .source-flatfox { background: #ffdfd1; color: #96432f; }
 .source-mark svg { width: 29px; height: 29px; }
-.received { position: absolute; top: 18px; right: 21px; color: var(--muted); font-size: .82rem; }
+.card-meta { position: absolute; top: 18px; right: 21px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.received { color: var(--muted); font-size: .82rem; }
+.application-card.has-female-tag { padding-top: 88px; }
 .profile-head { display: flex; justify-content: center; gap: 9px; align-items: center; flex-wrap: wrap; }
 .profile-head h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.065em; font-size: clamp(1.8rem, 5vw, 2.7rem); text-align: center; overflow-wrap: anywhere; }
 .female-tag, .updated-badge { font-size: .73rem; font-weight: 700; padding: .24rem .52rem; border-radius: 30px; }
@@ -122,6 +124,7 @@ summary::-webkit-details-marker { display: none; }
 .candidate .source-mark svg { width: 19px; height: 19px; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
+.female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
 .rank-card { border-top: 1px solid var(--border); padding: 35px 19px 19px; }
 .rank-card .application-card, .named-votes { max-width: 570px; margin: auto; }
 .rank-card .application-card > .source-mark { width: 50px; height: 50px; top: -24px; }
