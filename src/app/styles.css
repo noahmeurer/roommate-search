@@ -124,8 +124,7 @@ summary::-webkit-details-marker { display: none; }
 .candidate .source-mark svg { width: 19px; height: 19px; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
-.ranking-votes .female-indicator { width: 22px; height: 22px; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
-.candidate[open] .female-indicator { display: none; }
+.female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
 .rank-card { border-top: 1px solid var(--border); padding: 35px 19px 19px; }
 .rank-card .application-card, .named-votes { max-width: 570px; margin: auto; }
 .rank-card .application-card > .source-mark { width: 50px; height: 50px; top: -24px; }
