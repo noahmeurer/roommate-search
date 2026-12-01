@@ -39,6 +39,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   const [retry, setRetry] = useState<ReviewInput | null>(null);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
+  const mounted = useRef(false);
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-7, 7]);
   const tint = useTransform(x, [-120, 0, 120], ["rgba(190, 60, 70, .2)", "rgba(190, 60, 70, 0)", "rgba(50, 150, 95, .2)"]);
@@ -53,6 +54,10 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   const locked = pending || retry !== null;
 
   useLayoutEffect(() => { x.jump(0); }, [current?.id, x]);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   async function moveDeck(action: ReviewAction) {
     if (action === "undo" || (action === "skip" && state.cards.length === 1)) return;
@@ -82,6 +87,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   async function perform(action: ReviewAction, card?: Card, retryInput?: ReviewInput) {
     if (inFlight.current || (retry && !retryInput)) return;
     inFlight.current = true;
+    const location = window.location.href;
     setPending(true);
     setError("");
     const input = retryInput ?? {
@@ -94,11 +100,12 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     const movement = swipe && !retryInput ? moveDeck(action) : undefined;
     const [result] = await Promise.all([saving, movement]);
 
-    if (result.status === "unauthorized") {
+    const stillOnPage = mounted.current && window.location.href === location;
+    if (stillOnPage && result.status === "unauthorized") {
       window.location.assign("/login");
       return;
     }
-    if ((result.status === "saved" || result.status === "conflict") && !result.state) {
+    if (stillOnPage && (result.status === "saved" || result.status === "conflict") && !result.state) {
       window.location.reload();
       return;
     }
@@ -169,8 +176,9 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
         <button className="vote-button skip" disabled={locked} onClick={() => perform("skip", current)}><SkipForward /> Skip</button>
         <button className="vote-button like" disabled={locked} onClick={() => perform("like", current)}><Heart /> Like</button>
       </div>
-    </> : locked ? (pending && <div className="empty"><p role="status">Saving decision…</p></div>) :
+    </> : !locked &&
       <div className="empty"><h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
+    <p role="status" className={current ? "swipe-save-status" : pending ? "empty" : undefined}>{pending ? "Saving decision…" : ""}</p>
   </section>;
 
   const liked = view === "liked";

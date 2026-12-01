@@ -87,6 +87,7 @@ summary::-webkit-details-marker { display: none; }
 .message-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .message-text a { color: var(--plum); }
 .attachment { display: flex; align-items: center; gap: 7px; font-size: .86rem; margin-top: 7px; font-weight: 640; }
+.swipe-save-status:not(:empty) { margin-top: 8px; text-align: center; color: var(--muted); font-size: .85rem; }
 .swipe-actions { display: grid; grid-template-columns: 1fr .85fr 1fr; gap: 12px; margin-top: 25px; }
 .vote-button { min-height: 56px; padding: 7px 8px; display: flex; justify-content: center; align-items: center; gap: 7px; border-radius: 14px; border: 1px solid var(--border); background: white; color: var(--ink); font-size: .92rem; font-weight: 670; }
 .vote-button svg { width: 20px; }

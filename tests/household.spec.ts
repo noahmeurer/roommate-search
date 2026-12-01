@@ -271,6 +271,7 @@ for (const { action, drag, reducedMotion } of swipeCases) {
       expect(requests).toBe(1);
       console.log(`${action} ${drag ? "drag" : reducedMotion}: readable ${Math.round(readable - started)} ms after the request began`);
       await expect(next.locator("..")).toHaveAttribute("data-tested-card", "true");
+      await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toBeVisible();
       await expect(like).toBeDisabled();
       await expect(undo).toBeDisabled();
       await next.getByText("Original Message").click();
@@ -319,7 +320,7 @@ test("a lone skip keeps the card visible and voting waits for confirmed empty", 
   gate = holdReview();
   try {
     await like.click();
-    await expect(page.getByRole("status")).toHaveText("Saving decision…");
+    await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toHaveCount(0);
   } finally {
     gate.release();
@@ -395,3 +396,45 @@ test("an unauthorized vote opens sign-in", async ({ page }) => {
   await page.getByRole("button", { name: "Like", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Sign In" })).toBeVisible();
 });
+
+test("a fast confirmation preserves the running swipe exit", async ({ page }) => {
+  await openSwipeDeck(page, ["Ada", "Bea"]);
+  const response = page.waitForResponse("**/api/review");
+  const like = page.getByRole("button", { name: "Like", exact: true });
+  await like.click();
+  expect((await response).ok()).toBe(true);
+  await expect(page.locator(".drag-card[inert]")).toContainText("Ada", { timeout: 150 });
+  await expect(like).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Bea" })).toBeVisible();
+  await expect(like).toBeEnabled();
+});
+
+for (const status of [200, 401]) {
+  test(`a late review response (${status}) leaves the destination page in place`, async ({ page }) => {
+    await openSwipeDeck(page, ["Ada", "Bea"]);
+    const gate = holdReview();
+    const sent = page.waitForRequest("**/api/review");
+    await page.route("**/api/review", async (route) => {
+      await gate.held;
+      await route.fulfill({
+        status, json: status === 200 ? { status: "saved", state: null } : { status: "unauthorized" },
+      });
+    });
+    try {
+      await page.getByRole("button", { name: "Like", exact: true }).click();
+      await sent;
+      await page.getByRole("link", { name: "Dashboard" }).click();
+      await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+      const lateNavigation = page.waitForEvent("framenavigated", {
+        predicate: (frame) => frame === page.mainFrame(), timeout: 500,
+      });
+      const delivered = page.waitForResponse("**/api/review");
+      gate.release();
+      expect((await delivered).status()).toBe(status);
+      await expect(lateNavigation).rejects.toThrow(/Timeout/);
+      await expect(page).toHaveURL(/\/dashboard$/);
+    } finally {
+      gate.release();
+    }
+  });
+}
