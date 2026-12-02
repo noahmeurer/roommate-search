@@ -111,10 +111,12 @@ body:not(:has(.message-dialog[open])) :is(.card-grid, .ranking) .application-car
 .source-mark img { width: 32px; height: 32px; object-fit: contain; }
 .source-wgzimmer img { transform: scale(1.3); }
 .card-meta { position: absolute; top: 18px; right: 21px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.card-tags { display: flex; gap: 6px; }
 .received { color: var(--muted); font-size: .82rem; }
 .application-card, .application-card.has-female-tag { padding-top: 52px; }
+.application-card:has(> .card-meta .card-tags) { padding-top: 70px; }
 .profile-head { display: flex; flex: none; height: 54px; justify-content: center; align-items: center; min-width: 0; }
-.profile-head h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.065em; font-size: clamp(1.8rem, 5vw, 2.7rem); text-align: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-head h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.065em; font-size: clamp(1.8rem, 5vw, 2.7rem); text-align: center; line-height: 1.25; max-height: 1.25em; overflow: hidden; padding-inline: .1em; overflow-wrap: anywhere; }
 .female-tag, .updated-badge { font-size: .73rem; font-weight: 700; padding: .24rem .52rem; border-radius: 30px; }
 .female-tag { background: var(--pink); color: #713452; }
 .updated-badge { background: var(--plum-light); color: var(--plum); }
