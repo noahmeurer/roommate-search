@@ -113,11 +113,11 @@ body:not(:has(.message-dialog[open])) :is(.card-grid, .ranking) .application-car
 .card-meta { position: absolute; top: 18px; right: 21px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .received { color: var(--muted); font-size: .82rem; }
 .application-card, .application-card.has-female-tag { padding-top: 52px; }
-.profile-head { display: flex; flex: none; height: 54px; justify-content: center; align-items: safe center; overflow-y: auto; }
-.profile-head h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.065em; font-size: clamp(1.8rem, 5vw, 2.7rem); text-align: center; overflow-wrap: anywhere; }
+.profile-head { display: flex; flex: none; height: 54px; justify-content: center; align-items: center; min-width: 0; }
+.profile-head h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.065em; font-size: clamp(1.8rem, 5vw, 2.7rem); text-align: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .female-tag, .updated-badge { font-size: .73rem; font-weight: 700; padding: .24rem .52rem; border-radius: 30px; }
 .female-tag { background: var(--pink); color: #713452; }
-.updated-badge { position: absolute; top: 18px; left: 21px; background: var(--plum-light); color: var(--plum); }
+.updated-badge { background: var(--plum-light); color: var(--plum); }
 .profile-facts { flex: none; height: 82px; overflow-y: auto; margin: 14px 0 14px; padding: 12px 0; display: grid; grid-template-columns: minmax(56px,.42fr) 1.58fr; gap: 12px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .profile-facts dt { color: var(--muted); font-size: .79rem; margin-bottom: .2rem; }
 .profile-facts dd { margin: 0; font-weight: 700; font-size: .96rem; }

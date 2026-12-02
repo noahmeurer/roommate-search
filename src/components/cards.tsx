@@ -129,8 +129,8 @@ export function ApplicationCard({ card, children }: { card: Card; children?: Rea
     <div className="card-meta">
       <time className="received" dateTime={card.received_at}>{receivedDate.format(new Date(card.received_at))}</time>
       {card.show_female_tag && <span className="female-tag">Female</span>}
+      {card.messages.length > 1 && <span className="updated-badge">Updated</span>}
     </div>
-    {card.messages.length > 1 && <span className="updated-badge">Updated</span>}
     <div className="profile-head">
       <h2>{card.display_name ?? "Name Not Stated"}</h2>
     </div>
