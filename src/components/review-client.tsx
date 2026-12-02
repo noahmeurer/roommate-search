@@ -79,7 +79,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       void animate(opacity, 1, { duration: 0.18, ease: "easeOut" }).then(done);
     } else {
       x.jump(direction * (window.innerWidth + 200));
-      void animate(x, 0, { duration: 0.22, ease: "easeOut" }).then(done);
+      void animate(x, 0, { duration: 0.3, ease: "easeOut" }).then(done);
     }
   }, [current?.id, x, opacity]);
   useLayoutEffect(() => {
