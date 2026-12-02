@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Heart, RotateCcw, SkipForward, X } from "lucide-react";
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ApplicationCard } from "./cards";
+import { ApplicationCard, CardHoverScope } from "./cards";
 import type { Card, ReviewAction, ReviewState, View } from "@/lib/types";
 
 type ReviewInput = {
@@ -190,11 +190,11 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     </div>
     {error && <p role="alert" className="form-error">{error}</p>}
     {state.cards.length === 0 ? <div className="empty"><h2>No {liked ? "Liked" : "Disliked"} Applications</h2><Link href="/swipe">Open Swipe</Link></div> :
-      <div className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
+      <CardHoverScope as="div" className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
         <div className="card-actions">
           <button className="outline" disabled={pending} onClick={() => perform(liked ? "dislike" : "like", card)}>{liked ? "Dislike" : "Like"}</button>
           <button className="text-button" disabled={pending} onClick={() => perform("clear", card)}>Return to Queue</button>
         </div>
-      </ApplicationCard>)}</div>}
+      </ApplicationCard>)}</CardHoverScope>}
   </>;
 }

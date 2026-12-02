@@ -256,15 +256,17 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
   });
 }
 
-async function outlineWidth(locator: import("@playwright/test").Locator) {
-  return locator.evaluate((element) => getComputedStyle(element).outlineStyle === "none" ? "0px" : getComputedStyle(element).outlineWidth);
+async function highlightWidth(locator: import("@playwright/test").Locator) {
+  return locator.evaluate((element) =>
+    getComputedStyle(element).borderTopColor === "rgb(90, 43, 104)" ? "2px" : "0px"
+  );
 }
 
 test("card highlights follow hover, dialog state, and keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openSwipeDeck(page, ["Ada", "Bea"]);
-  await expect.poll(() => outlineWidth(page.locator(".drag-card > .application-card"))).toBe("2px");
-  await expect.poll(() => outlineWidth(page.locator(".covered-card > .application-card").first())).toBe("0px");
+  await expect.poll(() => highlightWidth(page.locator(".drag-card > .application-card"))).toBe("0px");
+  await expect.poll(() => highlightWidth(page.locator(".covered-card > .application-card").first())).toBe("0px");
   for (const name of ["Ada", "Bea"]) {
     await expect(page.getByRole("heading", { name })).toBeVisible();
     await page.getByRole("button", { name: "Like", exact: true }).click();
@@ -275,56 +277,59 @@ test("card highlights follow hover, dialog state, and keyboard focus", async ({ 
   const other = cards.filter({ has: page.getByRole("heading", { name: "Ada" }) });
   const trigger = card.getByRole("button", { name: /Open original messages/ });
   await page.mouse.move(1, 1);
-  await expect.poll(() => outlineWidth(card)).toBe("0px");
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
   await card.locator(".profile-summary").hover();
-  await expect.poll(() => outlineWidth(card)).toBe("2px");
-  await expect.poll(() => outlineWidth(other)).toBe("0px");
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  await expect.poll(() => highlightWidth(other)).toBe("0px");
   await card.locator(".profile-summary").click();
   const dialog = page.getByRole("dialog", { name: "Bea" });
   const close = dialog.getByRole("button", { name: "Close original messages" });
   await expect(close).toBeFocused();
-  await expect.poll(() => outlineWidth(close)).toBe("2px");
+  await expect.poll(() => highlightWidth(close)).toBe("2px");
   await page.mouse.move(1, 1);
-  await expect.poll(() => outlineWidth(card)).toBe("2px");
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await expect.poll(() => outlineWidth(card)).toBe("0px");
-  await expect.poll(() => outlineWidth(trigger)).toBe("0px");
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
+  await expect.poll(() => highlightWidth(trigger)).toBe("0px");
   await other.locator(".profile-summary").hover();
   await trigger.focus();
   await trigger.press("Enter");
-  await expect.poll(() => outlineWidth(other)).toBe("0px");
+  await expect.poll(() => highlightWidth(other)).toBe("0px");
   await expect(close).toBeFocused();
-  await expect.poll(() => outlineWidth(close)).toBe("2px");
+  await expect.poll(() => highlightWidth(close)).toBe("2px");
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("link")).toBeFocused();
-  await expect.poll(() => outlineWidth(close)).toBe("0px");
+  await expect.poll(() => highlightWidth(close)).toBe("0px");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await expect.poll(() => outlineWidth(trigger)).toBe("2px");
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
   await trigger.click({ position: { x: 15, y: 15 } });
   await page.mouse.click(1, 1);
   await expect(dialog).not.toBeVisible();
-  await expect.poll(() => outlineWidth(card)).toBe("0px");
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
   await trigger.click({ position: { x: 15, y: 15 } });
   const bounds = (await card.boundingBox())!;
   await page.mouse.move(bounds.x + 15, bounds.y + 15);
   await page.keyboard.press("Escape");
-  await expect.poll(() => outlineWidth(card)).toBe("2px");
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  const summary = card.locator(".profile-summary");
+  await summary.hover();
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
   await page.mouse.move(1, 1);
-  await expect.poll(() => outlineWidth(card)).toBe("0px");
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
   await page.getByRole("link", { name: "Dashboard" }).click();
   const ranking = page.locator(".candidate").filter({ hasText: "Bea" });
   await ranking.locator(":scope > summary").click();
   const rankedCard = ranking.locator(".application-card");
   await rankedCard.locator(".profile-summary").hover();
-  await expect.poll(() => outlineWidth(rankedCard)).toBe("2px");
+  await expect.poll(() => highlightWidth(rankedCard)).toBe("2px");
   await rankedCard.locator(".profile-summary").click();
   await page.mouse.move(1, 1);
-  await expect.poll(() => outlineWidth(rankedCard)).toBe("2px");
+  await expect.poll(() => highlightWidth(rankedCard)).toBe("2px");
   await page.getByRole("dialog").getByRole("button", { name: "Close original messages" }).click();
   await page.mouse.move(1, 1);
-  await expect.poll(() => outlineWidth(rankedCard)).toBe("0px");
+  await expect.poll(() => highlightWidth(rankedCard)).toBe("0px");
 });
 
 test("touch highlights the selected decision card only while its dialog is open", async ({ browser }) => {
@@ -339,15 +344,15 @@ test("touch highlights the selected decision card only while its dialog is open"
     await page.getByRole("link", { name: "My Decisions", exact: true }).tap();
     const card = page.locator(".card-grid .application-card").filter({ has: page.getByRole("heading", { name: "Bea" }) });
     const other = page.locator(".card-grid .application-card").filter({ has: page.getByRole("heading", { name: "Ada" }) });
-    await expect.poll(() => outlineWidth(card)).toBe("0px");
+    await expect.poll(() => highlightWidth(card)).toBe("0px");
     await card.locator(".profile-summary").tap();
-    await expect.poll(() => outlineWidth(card)).toBe("2px");
-    await expect.poll(() => outlineWidth(other)).toBe("0px");
+    await expect.poll(() => highlightWidth(card)).toBe("2px");
+    await expect.poll(() => highlightWidth(other)).toBe("0px");
     const close = page.getByRole("dialog").getByRole("button", { name: "Close original messages" });
     await expect(close).toBeFocused();
-    await expect.poll(() => outlineWidth(close)).toBe("2px");
+    await expect.poll(() => highlightWidth(close)).toBe("2px");
     await close.tap();
-    await expect.poll(() => outlineWidth(card)).toBe("0px");
+    await expect.poll(() => highlightWidth(card)).toBe("0px");
   } finally {
     await context.close();
   }

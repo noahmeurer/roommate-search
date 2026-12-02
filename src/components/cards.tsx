@@ -22,11 +22,10 @@ function MessageText({ text }: { text: string }) {
   })}</p>;
 }
 
-function OriginalMessages({ card, dialogRef, triggerRef, openedByPointer, restoreHover }: { card: Card; dialogRef: React.RefObject<HTMLDialogElement | null>; triggerRef: React.RefObject<HTMLButtonElement | null>; openedByPointer: React.RefObject<boolean>; restoreHover: () => void }) {
+function OriginalMessages({ card, dialogRef, triggerRef, openedByPointer }: { card: Card; dialogRef: React.RefObject<HTMLDialogElement | null>; triggerRef: React.RefObject<HTMLButtonElement | null>; openedByPointer: React.RefObject<boolean> }) {
   const titleId = useId();
   return <dialog ref={dialogRef} className="message-dialog" aria-labelledby={titleId}
     onClose={() => {
-      restoreHover();
       const trigger = triggerRef.current;
       if (!trigger) return;
       if (openedByPointer.current) trigger.setAttribute("data-pointer-return", "");
@@ -52,50 +51,66 @@ function OriginalMessages({ card, dialogRef, triggerRef, openedByPointer, restor
   </dialog>;
 }
 
+export function CardHoverScope({ as: Tag, className, children }: { as: "div" | "section"; className: string; children: React.ReactNode }) {
+  const scope = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const container = scope.current;
+    if (!container) return;
+    const canHover = window.matchMedia("(hover: hover)");
+    let point: { x: number; y: number } | undefined;
+    let hovered: Element | null = null;
+
+    const update = () => {
+      const card = point && canHover.matches && !document.querySelector(".message-dialog[open]")
+        ? document.elementFromPoint(point.x, point.y)?.closest(".application-card")
+        : null;
+      const next = card && container.contains(card) ? card : null;
+      if (next === hovered) return;
+      hovered?.removeAttribute("data-hovered");
+      next?.setAttribute("data-hovered", "");
+      hovered = next;
+    };
+
+    function move(event: PointerEvent) {
+      point = event.pointerType === "mouse" || event.pointerType === "pen"
+        ? { x: event.clientX, y: event.clientY }
+        : undefined;
+      update();
+    }
+
+    function clear() {
+      point = undefined;
+      update();
+    }
+
+    const listeners = new AbortController();
+    const options = { capture: true, signal: listeners.signal };
+    window.addEventListener("pointermove", move, options);
+    window.addEventListener("pointerdown", move, options);
+    window.addEventListener("scroll", update, options);
+    window.addEventListener("close", update, options);
+    window.addEventListener("blur", clear, { signal: listeners.signal });
+    document.documentElement.addEventListener("pointerleave", clear, { signal: listeners.signal });
+    return () => {
+      listeners.abort();
+      clear();
+    };
+  }, []);
+
+  return <Tag ref={(node) => { scope.current = node; }} className={className}>{children}</Tag>;
+}
+
 export function ApplicationCard({ card, children }: { card: Card; children?: React.ReactNode }) {
-  const cardRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pointer = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const openedByPointer = useRef(false);
-  const pointerPosition = useRef<{ x: number; y: number } | null>(null);
-  const stopTracking = useRef<() => void>(() => {});
-  useEffect(() => () => stopTracking.current(), []);
-
-  function trackPointer() {
-    stopTracking.current();
-    const move = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" || event.pointerType === "pen") pointerPosition.current = { x: event.clientX, y: event.clientY };
-    };
-    window.addEventListener("pointermove", move);
-    stopTracking.current = () => window.removeEventListener("pointermove", move);
-  }
-
-  function restoreHover() {
-    stopTracking.current();
-    const card = cardRef.current;
-    const point = pointerPosition.current;
-    if (!card || !point || !window.matchMedia("(hover: hover)").matches || !card.contains(document.elementFromPoint(point.x, point.y))) return;
-    card.setAttribute("data-hover-return", "");
-    const clear = () => {
-      card.removeAttribute("data-hover-return");
-      window.removeEventListener("pointermove", clear);
-      window.removeEventListener("pointerdown", clear);
-      window.removeEventListener("scroll", clear, true);
-    };
-    window.addEventListener("pointermove", clear);
-    window.addEventListener("pointerdown", clear);
-    window.addEventListener("scroll", clear, true);
-    stopTracking.current = clear;
-  }
-
-  return <article ref={cardRef} className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}
+  return <article className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}
     onPointerDownCapture={(event) => {
       pointer.current = { x: event.clientX, y: event.clientY, moved: false };
-      if (event.pointerType === "mouse" || event.pointerType === "pen") pointerPosition.current = { x: event.clientX, y: event.clientY };
     }}
     onPointerMoveCapture={(event) => {
-      if (event.pointerType === "mouse" || event.pointerType === "pen") pointerPosition.current = { x: event.clientX, y: event.clientY };
       if (pointer.current && Math.hypot(event.clientX - pointer.current.x, event.clientY - pointer.current.y) > 8) pointer.current.moved = true;
     }}
     onClick={(event) => {
@@ -105,7 +120,6 @@ export function ApplicationCard({ card, children }: { card: Card; children?: Rea
       openedByPointer.current = event.detail !== 0;
       const dialog = dialogRef.current;
       if (!dialog || dialog.open) return;
-      trackPointer();
       dialog.showModal();
       dialog.querySelector<HTMLButtonElement>(".message-dialog-close")?.focus();
     }}>
@@ -126,7 +140,7 @@ export function ApplicationCard({ card, children }: { card: Card; children?: Rea
       <div><dt>Work or Studies</dt><dd>{card.work_or_studies ?? "—"}</dd></div>
     </dl>
     <p className="profile-summary" tabIndex={0} aria-label="Applicant summary">{card.summary}</p>
-    <OriginalMessages card={card} dialogRef={dialogRef} triggerRef={triggerRef} openedByPointer={openedByPointer} restoreHover={restoreHover} />
+    <OriginalMessages card={card} dialogRef={dialogRef} triggerRef={triggerRef} openedByPointer={openedByPointer} />
     {children}
   </article>;
 }

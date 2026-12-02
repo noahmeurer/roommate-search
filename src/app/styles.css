@@ -67,12 +67,17 @@ p { line-height: 1.6; }
 .covered-card .application-card { width: 100%; }
 .drag-card { position: relative; touch-action: pan-y; }
 .swipe-tint { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; }
-.application-card { position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--border); border-radius: 24px; padding: 60px 29px 24px; box-shadow: 0 8px 28px #21182309; min-width: 0; height: 414px; }
+.application-card { --card-shadow: 0 8px 28px #21182309; position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--border); border-radius: 24px; padding: 60px 29px 24px; box-shadow: var(--card-shadow); min-width: 0; height: 414px; }
 .card-open { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; }
-.card-open[data-pointer-return]:focus-visible { outline: none; }
-.drag-card > .application-card, .application-card:has(> .message-dialog[open]) { outline: 2px solid var(--plum); outline-offset: 4px; }
-@media (hover: hover) {
-  body:not(:has(.message-dialog[open])) :is(.card-grid, .rank-card) .application-card:is(:hover, [data-hover-return]) { outline: 2px solid var(--plum); outline-offset: 4px; }
+.card-open:focus-visible { outline: none; }
+.swipe-stage .application-card:has(> .card-open:focus-visible:not([data-pointer-return])) .profile-head h2 {
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}
+:is(.card-grid, .ranking) .application-card:has(> .message-dialog[open], > .card-open:focus-visible:not([data-pointer-return])),
+body:not(:has(.message-dialog[open])) :is(.card-grid, .ranking) .application-card[data-hovered] {
+  border-color: var(--plum);
+  box-shadow: inset 0 0 0 1px var(--plum), var(--card-shadow);
 }
 .application-card > :not(.card-open):not(.message-dialog):not(.card-actions):not(.profile-summary) { pointer-events: none; }
 .card-actions { position: relative; }
@@ -101,8 +106,8 @@ summary::-webkit-details-marker { display: none; }
 .message-dialog::backdrop { background: #19171799; }
 .message-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
 .message-dialog-heading h2 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(1.55rem, 4vw, 2.1rem); letter-spacing: -.05em; overflow-wrap: anywhere; }
-.message-dialog-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--canvas); color: var(--ink); }
-.message-dialog-close:focus { outline: 2px solid var(--plum); outline-offset: 4px; }
+.message-dialog-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 50%; background: var(--canvas); color: var(--ink); }
+.message-dialog-close:focus { outline: none; border-color: var(--plum); box-shadow: inset 0 0 0 1px var(--plum); }
 .message-dialog-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .message-dialog-content .message { padding: 16px 20px; }
 .message { padding: 13px; border-top: 1px solid var(--border); }
@@ -155,14 +160,13 @@ summary::-webkit-details-marker { display: none; }
 .ranking > h2 { margin-bottom: 12px; }
 .candidate { border: 1px solid var(--border); border-radius: 12px; background: white; margin-bottom: 7px; }
 .candidate > summary { padding: 9px 13px; display: flex; align-items: center; gap: 11px; }
-.candidate .source-mark { width: 32px; height: 32px; font-size: .75rem; border-width: 2px; box-shadow: none; }
-.candidate .source-mark img { width: 19px; height: 19px; }
+.candidate > summary > .source-mark { width: 32px; height: 32px; font-size: .75rem; border-width: 2px; box-shadow: none; }
+.candidate > summary > .source-mark img { width: 19px; height: 19px; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
 .rank-card { border-top: 1px solid var(--border); padding: 35px 19px 19px; }
 .rank-card .application-card, .named-votes { max-width: 570px; margin: auto; }
-.rank-card .application-card > .source-mark { width: 50px; height: 50px; top: -24px; }
 .named-votes { padding: 16px; }
 .named-votes ul, .roster ul { margin: 10px 0 0; padding: 0; list-style: none; }
 .named-votes li, .roster li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
