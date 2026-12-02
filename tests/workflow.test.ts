@@ -12,7 +12,7 @@ const mailbox = "10000000-0000-4000-8000-000000000006";
 const ids = { a: "20000000-0000-4000-8000-000000000001", b: "20000000-0000-4000-8000-000000000002", c: "20000000-0000-4000-8000-000000000003" };
 const migrations = new URL("../supabase/migrations/", import.meta.url);
 type Card = { id: string; likes?: number; dislikes?: number; last_event_id: number | null; named_votes?: { name: string; state: string }[] | null };
-type State = { cards: Card[]; undo_event_id: number | null; coverage: { all_reviewed: number; you_reviewed: number; total: number } };
+type State = { cards: Card[]; undo_event_id: number | null; coverage: { others_reviewed: number; you_reviewed: number; total: number } };
 
 async function database() {
   const db = await PGlite.create();
@@ -80,12 +80,14 @@ test("dashboard hides named votes until the viewer votes and stops serving a rev
     await addCard(db,ids.a,"2026-11-28T23:30:00Z");
     await actor(db,first);
     await vote(db,ids.a,"like",null);
+    assert.deepEqual((await state(db,"dashboard")).coverage,{total:1,others_reviewed:0,you_reviewed:1});
     await actor(db,roommate);
     const before = await state(db,"dashboard");
     assert.equal(before.cards[0].likes,1);
     assert.equal(before.cards[0].named_votes,null);
-    assert.deepEqual(before.coverage,{total:1,all_reviewed:1,you_reviewed:0});
+    assert.deepEqual(before.coverage,{total:1,others_reviewed:1,you_reviewed:0});
     await vote(db,ids.a,"dislike",null);
+    assert.deepEqual((await state(db,"dashboard")).coverage,{total:1,others_reviewed:1,you_reviewed:1});
     assert.deepEqual((await state(db,"dashboard")).cards[0].named_votes,[
       {name:"First Reviewer",state:"liked"},{name:"Second Reviewer",state:"disliked"},
     ]);
@@ -130,6 +132,32 @@ test("dashboard ranks fewer dislikes above more dislikes when likes are equal, a
       { id: ids.b, likes: 0, dislikes: 2 },
     ]);
     assert.deepEqual((await state(db)).cards.map((card) => card.id), [ids.b, oneDislike]);
+  } finally { await db.close(); }
+});
+
+test("household members list shows each member's current like and dislike counts to active members only", async () => {
+  const db = await database();
+  try {
+    await addCard(db,ids.a,"2026-11-28T10:00:00Z");
+    await addCard(db,ids.b,"2026-11-28T11:00:00Z");
+    await actor(db,first);
+    await vote(db,ids.a,"like",null);
+    await vote(db,ids.b,"skip",null);
+    await actor(db,roommate);
+    await vote(db,ids.a,"dislike",null);
+    const { rows } = await db.query<{ result: { display_name: string; role: string; likes: number; dislikes: number }[] }>(
+      "select public.household_members($1) result",[home]);
+    assert.deepEqual(rows[0].result.map(({display_name,role,likes,dislikes}) => ({display_name,role,likes,dislikes})),[
+      {display_name:"First Reviewer",role:"organizer",likes:1,dislikes:0},
+      {display_name:"Second Reviewer",role:"roommate",likes:0,dislikes:1},
+    ]);
+    await db.exec("reset role");
+    await db.query("update public.memberships set active=false where user_id=$1",[roommate]);
+    await actor(db,roommate);
+    await assert.rejects(() => db.query("select public.household_members($1)",[home]),{code:"42501"});
+    await actor(db,first);
+    const after = await db.query<{ result: unknown[] }>("select public.household_members($1) result",[home]);
+    assert.equal(after.rows[0].result.length,1);
   } finally { await db.close(); }
 });
 

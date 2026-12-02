@@ -1,4 +1,5 @@
 import { ChevronDown, Heart, X } from "lucide-react";
+import { ScrollToEnd } from "./scroll-to-end";
 import { ApplicationCard, CardHoverScope, SourceMark } from "./cards";
 import type { ReviewState } from "@/lib/types";
 import { formatApplicationTime } from "@/lib/application-time";
@@ -12,10 +13,10 @@ export function DashboardContents({ state }: { state: ReviewState }) {
   const dates = [...new Set(volume.map((point) => point.day))];
   const byDay = new Map(volume.map((point) => [`${point.day}/${point.source}`, point.count]));
   const volumeMax = Math.max(1, ...volume.map((point) => point.count));
-  const stats = state.coverage ?? { all_reviewed: 0, you_reviewed: 0, total: 0 };
+  const stats = state.coverage ?? { others_reviewed: 0, you_reviewed: 0, total: 0 };
   const categories = [
-    ["Reviewed", stats.all_reviewed, stats.you_reviewed],
-    ["Unreviewed", stats.total - stats.all_reviewed, stats.total - stats.you_reviewed],
+    ["Reviewed", stats.others_reviewed, stats.you_reviewed],
+    ["Unreviewed", stats.total - stats.others_reviewed, stats.total - stats.you_reviewed],
   ] as const;
   return <>
     <div className="panel-grid charts">
@@ -24,7 +25,7 @@ export function DashboardContents({ state }: { state: ReviewState }) {
           {latestApplication && <span className="received">Last Updated: <time dateTime={latestApplication}>{formatApplicationTime(latestApplication)}</time></span>}
         </div>
         <div className="legend"><span><i className="wg-bar" /> WGZimmer</span><span><i className="flat-bar" /> Flatfox</span></div>
-        {dates.length ? <div className="chart-scroll"><div className="volume-chart">
+        {dates.length ? <ScrollToEnd className="chart-scroll" watch={dates.length}><div className="volume-chart">
           {dates.map((day) => {
             const wg = byDay.get(day + "/wgzimmer") ?? 0;
             const flat = byDay.get(day + "/flatfox") ?? 0;
@@ -38,14 +39,14 @@ export function DashboardContents({ state }: { state: ReviewState }) {
               </div><small>{label}</small>
             </div>;
           })}
-        </div></div> : <p className="muted">Applications will appear here once they’re imported.</p>}
+        </div></ScrollToEnd> : <p className="muted">Applications will appear here once they’re imported.</p>}
       </section>
       <section className="panel" aria-label="Review Coverage">
         <h2>Review Coverage</h2>
-        <div className="legend"><span><i className="you-bar" /> You</span><span><i className="all-bar" /> All</span></div>
-        <div className="coverage">{categories.map(([label, all, you]) => <div className="coverage-row" key={label}>
+        <div className="legend"><span><i className="you-bar" /> You</span><span><i className="others-bar" /> Others</span></div>
+        <div className="coverage">{categories.map(([label, others, you]) => <div className="coverage-row" key={label}>
           <h3>{label}</h3>
-          <div className="tracks">{[["You", "you-bar", you], ["All", "all-bar", all]].map(([who, style, value]) =>
+          <div className="tracks">{[["You", "you-bar", you], ["Others", "others-bar", others]].map(([who, style, value]) =>
             <div className="track-line" key={who} aria-label={`${label} by ${who}: ${value}`}>
               <div className="track"><span className={String(style)} style={{ width: `${Number(value) / Math.max(1, stats.total) * 100}%` }} /></div>
               <b>{value}</b>

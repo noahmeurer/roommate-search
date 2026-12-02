@@ -14,6 +14,7 @@ begin
   ), totals as (
     select applicant_id, count(*) filter (where state='liked') likes,
       count(*) filter (where state='disliked') dislikes,
+      count(*) filter (where membership_id<>member.id) others_votes,
       jsonb_agg(jsonb_build_object('name',display_name,'state',state) order by display_name,membership_id) votes
     from active_votes group by applicant_id
   ), cards as (
@@ -22,7 +23,7 @@ begin
       coalesce(r.state,'undecided') state,r.last_event_id,r.decided_at,
       case when latest.action='undo' and latest.id=undo_target then 0 else
         coalesce(r.queue_order_override,a.queue_order) end position,
-      coalesce(t.likes,0) likes,coalesce(t.dislikes,0) dislikes,
+      coalesce(t.likes,0) likes,coalesce(t.dislikes,0) dislikes,coalesce(t.others_votes,0) others_votes,
       case when r.state in ('liked','disliked') then coalesce(t.votes,'[]') end named_votes,
       coalesce((select jsonb_agg(jsonb_build_object('id',b.id,'body_text',b.body_text,'received_at',b.received_at,'has_attachment',b.has_attachment) order by b.received_at,b.id)
         from public.application_messages b where b.applicant_id=a.id), '[]') messages
@@ -44,8 +45,8 @@ begin
     from public.applicants a join public.listings l on l.id=a.listing_id
     where a.household_id=p_household group by 1,2
   )
-  select jsonb_build_object('cards',coalesce((select jsonb_agg(case when p_view='dashboard' then to_jsonb(f)
-      else to_jsonb(f)-'likes'-'dislikes'-'named_votes' end order by
+  select jsonb_build_object('cards',coalesce((select jsonb_agg(case when p_view='dashboard' then to_jsonb(f)-'others_votes'
+      else to_jsonb(f)-'likes'-'dislikes'-'named_votes'-'others_votes' end order by
       case when p_view='dashboard' then f.likes end desc,
       case when p_view='dashboard' then f.dislikes end asc,
       case when p_view in ('liked','disliked') then f.decided_at end desc,
@@ -54,7 +55,9 @@ begin
       on r.last_event_id=e.id where e.id=undo_target and e.action in ('like','dislike','skip')),
     'volume',case when p_view='dashboard' then coalesce((select jsonb_agg(to_jsonb(v) order by v.day,v.source) from volume v),'[]') end,
     'coverage',case when p_view='dashboard' then (select jsonb_build_object(
-      'all_reviewed',count(*) filter(where likes+dislikes>0),
+      'others_reviewed',count(*) filter(where others_votes>0 and others_votes=
+        (select count(*) from public.memberships
+          where household_id=p_household and active and id<>member.id)),
       'you_reviewed',count(*) filter(where state in ('liked','disliked')),
       'total',count(*)) from cards) end) into result;
   return result;
