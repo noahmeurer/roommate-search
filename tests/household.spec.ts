@@ -127,9 +127,10 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   const card = page.getByRole("article");
   await expect(card.getByRole("heading",{name:"Sample Applicant"})).toBeVisible();
   await expect(card.locator(".received")).toHaveText("Dec 1");
-  await card.getByText("Original Messages").click();
-  await expect(card.getByText("Here is my presentation.")).toBeVisible();
-  await expect(card.getByText("Attachment included")).toBeVisible();
+  await card.getByRole("button",{name:/Open original messages/}).click();
+  await expect(page.getByRole("dialog").getByText("Here is my presentation.")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Attachment included")).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Like",exact:true}).click();
   await expect(page.getByRole("heading",{name:"You’re Caught Up"})).toBeVisible();
   await page.reload();
@@ -139,7 +140,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await expect(page.getByRole("heading",{name:"You’re Caught Up"})).toBeVisible();
   await page.getByRole("link",{name:"My Decisions",exact:true}).click();
   await expect(card.getByRole("heading",{name:"Sample Applicant"})).toBeVisible();
-  const original = card.getByRole("button",{name:/Original Messages/});
+  const original = card.getByRole("button",{name:/Open original messages/});
   const originalHeight = await card.evaluate((element) => element.getBoundingClientRect().height);
   await original.click();
   const dialog = page.getByRole("dialog",{name:"Sample Applicant"});
@@ -165,7 +166,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await expect(original).toBeFocused();
   await card.getByRole("button",{name:"Dislike"}).click();
   await page.getByRole("link",{name:"Disliked",exact:true}).click();
-  await card.getByRole("button",{name:/Original Messages/}).click();
+  await card.getByRole("button",{name:/Open original messages/}).click();
   await expect(page.getByRole("dialog",{name:"Sample Applicant"}).getByText("Here is my presentation.")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("link",{name:"Dashboard"}).click();
@@ -175,8 +176,8 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await expect(page.locator('[aria-label="Reviewed by You: 1"]')).toBeVisible();
   await expect(page.locator('[aria-label="1 dislikes"]')).toBeVisible();
   await page.locator(".candidate > summary").click();
-  await page.locator(".rank-card summary").click();
-  await expect(page.locator(".rank-card").getByText("Here is my presentation.")).toBeVisible();
+  await page.locator(".rank-card").getByRole("button",{name:/Open original messages/}).click();
+  await expect(page.getByRole("dialog").getByText("Here is my presentation.")).toBeVisible();
 });
 }
 
@@ -286,8 +287,9 @@ for (const { action, drag, reducedMotion } of swipeCases) {
       await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toHaveCount(0);
       await expect(like).toBeDisabled();
       await expect(undo).toBeDisabled();
-      await next.getByText("Original Message").click();
-      await expect(next.getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
+      await next.getByRole("button", { name: /Open original messages/ }).click();
+      await expect(page.getByRole("dialog").getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
+      await page.keyboard.press("Escape");
       await like.dispatchEvent("click");
       await undo.dispatchEvent("click");
       const bounds = (await next.getByRole("heading").boundingBox())!;
@@ -304,7 +306,9 @@ for (const { action, drag, reducedMotion } of swipeCases) {
     }
     await expect(like).toBeEnabled();
     console.log(`${action} ${drag ? "drag" : reducedMotion}: next vote enabled ${Math.round(performance.now() - started)} ms after the request began`);
-    await expect(page.getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
+    await page.getByRole("button", { name: /Open original messages for Bea/ }).click();
+    await expect(page.getByRole("dialog").getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await undo.click();
     await expect(page.getByRole("heading", { name: "Ada" })).toBeVisible();
     expect(requests).toBe(2);

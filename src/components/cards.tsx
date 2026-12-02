@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Paperclip, X } from "lucide-react";
+import { Paperclip, X } from "lucide-react";
 import { useId, useRef } from "react";
 import type { Card, Source } from "@/lib/types";
 
@@ -22,51 +22,50 @@ function MessageText({ text }: { text: string }) {
   })}</p>;
 }
 
-function OriginalMessages({ card, dialog }: { card: Card; dialog: boolean }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+function OriginalMessages({ card, dialogRef, triggerRef }: { card: Card; dialogRef: React.RefObject<HTMLDialogElement | null>; triggerRef: React.RefObject<HTMLButtonElement | null> }) {
   const titleId = useId();
-  const label = `Original ${card.messages.length === 1 ? "Message" : "Messages"}`;
-  const contents = card.messages.map((message) => <section key={message.id} className="message">
-    <time dateTime={message.received_at}>{receivedDate.format(new Date(message.received_at))}</time>
-    <MessageText text={message.body_text} />
-    {message.has_attachment && <p className="attachment"><Paperclip size={15} /> Attachment included</p>}
-  </section>);
-  const updated = card.messages.length > 1 && <span className="updated-badge">Updated</span>;
-
-  if (!dialog) return <details className="messages">
-    <summary><FileText size={17} /> <span>{label}</span>{updated}</summary>
-    {contents}
-  </details>;
-
-  return <>
-    <button ref={buttonRef} className="messages messages-button" onClick={() => dialogRef.current?.showModal()}>
-      <FileText size={17} /> <span>{label}</span>{updated}
-    </button>
-    <dialog ref={dialogRef} className="message-dialog" aria-labelledby={titleId}
-      onClose={() => buttonRef.current?.focus()}
-      onClick={(event) => {
-        if (event.target !== event.currentTarget) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-          event.currentTarget.close();
-        }
-      }}>
-      <div className="message-dialog-heading">
-        <h2 id={titleId}>{card.display_name ?? "Name Not Stated"}</h2>
-        <button className="message-dialog-close" aria-label="Close original messages" autoFocus onClick={() => dialogRef.current?.close()}><X size={20} /></button>
-      </div>
-      <div className="message-dialog-content">{contents}</div>
-    </dialog>
-  </>;
+  return <dialog ref={dialogRef} className="message-dialog" aria-labelledby={titleId}
+    onClose={() => triggerRef.current?.focus()}
+    onClick={(event) => {
+      if (event.target !== event.currentTarget) return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        event.currentTarget.close();
+      }
+    }}>
+    <div className="message-dialog-heading">
+      <h2 id={titleId}>{card.display_name ?? "Name Not Stated"}</h2>
+      <button className="message-dialog-close" aria-label="Close original messages" autoFocus onClick={() => dialogRef.current?.close()}><X size={20} /></button>
+    </div>
+    <div className="message-dialog-content">{card.messages.map((message) => <section key={message.id} className="message">
+      <time dateTime={message.received_at}>{receivedDate.format(new Date(message.received_at))}</time>
+      <MessageText text={message.body_text} />
+      {message.has_attachment && <p className="attachment"><Paperclip size={15} /> Attachment included</p>}
+    </section>)}</div>
+  </dialog>;
 }
 
-export function ApplicationCard({ card, children, messageDialog = false }: { card: Card; children?: React.ReactNode; messageDialog?: boolean }) {
-  return <article className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}>
+export function ApplicationCard({ card, children }: { card: Card; children?: React.ReactNode }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const pointer = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  return <article className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}
+    onPointerDownCapture={(event) => { pointer.current = { x: event.clientX, y: event.clientY, moved: false }; }}
+    onPointerMoveCapture={(event) => {
+      if (pointer.current && Math.hypot(event.clientX - pointer.current.x, event.clientY - pointer.current.y) > 8) pointer.current.moved = true;
+    }}
+    onClick={(event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("dialog") || (target.closest("a, button") && target !== triggerRef.current)) return;
+      if (event.detail !== 0 && pointer.current?.moved) return;
+      dialogRef.current?.showModal();
+    }}>
+    <button ref={triggerRef} className="card-open" aria-label={`Open original messages for ${card.display_name ?? "Name Not Stated"}`} />
     <SourceMark source={card.source} />
     <div className="card-meta">
       <time className="received" dateTime={card.received_at}>{receivedDate.format(new Date(card.received_at))}</time>
       {card.show_female_tag && <span className="female-tag">Female</span>}
+      {card.messages.length > 1 && <span className="updated-badge">Updated</span>}
     </div>
     <div className="profile-head">
       <h2>{card.display_name ?? "Name Not Stated"}</h2>
@@ -76,7 +75,7 @@ export function ApplicationCard({ card, children, messageDialog = false }: { car
       <div><dt>Work or Studies</dt><dd>{card.work_or_studies ?? "—"}</dd></div>
     </dl>
     <p className="profile-summary">{card.summary}</p>
-    <OriginalMessages card={card} dialog={messageDialog} />
+    <OriginalMessages card={card} dialogRef={dialogRef} triggerRef={triggerRef} />
     {children}
   </article>;
 }
