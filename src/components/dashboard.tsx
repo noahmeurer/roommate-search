@@ -1,4 +1,5 @@
 import { ChevronDown, Heart, X } from "lucide-react";
+import { ScrollToEnd } from "./scroll-to-end";
 import { ApplicationCard, CardHoverScope, SourceMark } from "./cards";
 import type { ReviewState } from "@/lib/types";
 import { formatApplicationTime } from "@/lib/application-time";
@@ -24,7 +25,7 @@ export function DashboardContents({ state }: { state: ReviewState }) {
           {latestApplication && <span className="received">Last Updated: <time dateTime={latestApplication}>{formatApplicationTime(latestApplication)}</time></span>}
         </div>
         <div className="legend"><span><i className="wg-bar" /> WGZimmer</span><span><i className="flat-bar" /> Flatfox</span></div>
-        {dates.length ? <div className="chart-scroll"><div className="volume-chart">
+        {dates.length ? <ScrollToEnd className="chart-scroll" watch={dates.length}><div className="volume-chart">
           {dates.map((day) => {
             const wg = byDay.get(day + "/wgzimmer") ?? 0;
             const flat = byDay.get(day + "/flatfox") ?? 0;
@@ -38,7 +39,7 @@ export function DashboardContents({ state }: { state: ReviewState }) {
               </div><small>{label}</small>
             </div>;
           })}
-        </div></div> : <p className="muted">Applications will appear here once they’re imported.</p>}
+        </div></ScrollToEnd> : <p className="muted">Applications will appear here once they’re imported.</p>}
       </section>
       <section className="panel" aria-label="Review Coverage">
         <h2>Review Coverage</h2>
