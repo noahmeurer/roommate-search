@@ -195,8 +195,10 @@ summary::-webkit-details-marker { display: none; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
-.rank-card { border-top: 1px solid var(--border); padding: 35px 19px 19px; }
+.rank-card { border-top: 1px solid var(--border); padding: 8px 19px 19px; }
 .rank-card .application-card, .named-votes { max-width: 570px; margin: auto; }
+.rank-card > .application-card { margin-top: calc(-1 * var(--card-badge-offset)); }
+.rank-card > .named-votes + .application-card { margin-top: calc(-1 * var(--card-badge-offset) + 8px); }
 .named-votes { padding: 16px; }
 .named-votes ul, .roster ul { margin: 10px 0 0; padding: 0; list-style: none; }
 .named-votes li, .roster li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
