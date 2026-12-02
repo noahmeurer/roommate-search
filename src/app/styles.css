@@ -200,6 +200,9 @@ summary::-webkit-details-marker { display: none; }
 
 .account { position: relative; justify-self: end; }
 .account-button { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--paper); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .account-button:hover { background: var(--canvas); }
+}
 .account-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: min(260px, calc(100vw - 34px)); padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 32px #21182320; }
 .account-menu p { padding: 6px 8px 10px; overflow-wrap: anywhere; font-weight: 650; }
 .account-menu a, .account-menu button { display: block; width: 100%; padding: 9px 8px; text-align: left; text-decoration: none; border-radius: 7px; }
