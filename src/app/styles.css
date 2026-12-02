@@ -87,12 +87,23 @@ p { line-height: 1.6; }
 .covered-card .application-card { width: 100%; }
 .drag-card { position: relative; touch-action: pan-y; }
 .swipe-tint { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; }
-.application-card { position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--border); border-radius: var(--application-card-radius); padding: 60px 29px 24px; box-shadow: 0 8px 28px #21182309; min-width: 0; height: var(--application-card-height); }
+.application-card { --card-shadow: 0 8px 28px #21182309; position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--border); border-radius: var(--application-card-radius); padding: 60px 29px 24px; box-shadow: var(--card-shadow); min-width: 0; height: var(--application-card-height); }
 .card-open { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; }
+.card-open:focus-visible { outline: none; }
+.swipe-stage .application-card:has(> .card-open:focus-visible:not([data-pointer-return])) .profile-head h2 {
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}
+:is(.card-grid, .ranking) .application-card:has(> .message-dialog[open], > .card-open:focus-visible:not([data-pointer-return])),
+body:not(:has(.message-dialog[open])) :is(.card-grid, .ranking) .application-card[data-hovered] {
+  border-color: var(--plum);
+  box-shadow: inset 0 0 0 1px var(--plum), var(--card-shadow);
+}
 .application-card > :not(.card-open):not(.message-dialog):not(.card-actions):not(.profile-summary) { pointer-events: none; }
 .card-actions { position: relative; }
 .source-mark { width: var(--card-badge-size); height: var(--card-badge-size); flex: none; display: grid; place-items: center; border: 4px solid white; border-radius: 50%; font-size: 1.12rem; letter-spacing: -.075em; line-height: 1; box-shadow: 0 5px 10px #21182321; }
 .application-card > .source-mark { position: absolute; left: 50%; top: var(--card-badge-offset); transform: translateX(-50%); }
+.drag-card .application-card > .source-mark { z-index: 1; }
 .source-mark { background: white; }
 .source-mark img { width: 32px; height: 32px; object-fit: contain; }
 .source-wgzimmer img { transform: scale(1.3); }
@@ -116,7 +127,8 @@ summary::-webkit-details-marker { display: none; }
 .message-dialog::backdrop { background: #19171799; }
 .message-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
 .message-dialog-heading h2 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(1.55rem, 4vw, 2.1rem); letter-spacing: -.05em; overflow-wrap: anywhere; }
-.message-dialog-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--canvas); color: var(--ink); }
+.message-dialog-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 50%; background: var(--canvas); color: var(--ink); }
+.message-dialog-close:focus { outline: none; border-color: var(--plum); box-shadow: inset 0 0 0 1px var(--plum); }
 .message-dialog-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .message-dialog-content .message { padding: 16px 20px; }
 .message { padding: 13px; border-top: 1px solid var(--border); }
@@ -169,14 +181,13 @@ summary::-webkit-details-marker { display: none; }
 .ranking > h2 { margin-bottom: 12px; }
 .candidate { border: 1px solid var(--border); border-radius: 12px; background: white; margin-bottom: var(--ranking-row-gap); }
 .candidate > summary { min-height: calc(var(--ranking-row-height) - 2px); padding: 9px 13px; display: flex; align-items: center; gap: 11px; }
-.candidate .source-mark { width: 32px; height: 32px; font-size: .75rem; border-width: 2px; box-shadow: none; }
-.candidate .source-mark img { width: 19px; height: 19px; }
+.candidate > summary > .source-mark { width: 32px; height: 32px; font-size: .75rem; border-width: 2px; box-shadow: none; }
+.candidate > summary > .source-mark img { width: 19px; height: 19px; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
 .rank-card { border-top: 1px solid var(--border); padding: 35px 19px 19px; }
 .rank-card .application-card, .named-votes { max-width: 570px; margin: auto; }
-.rank-card .application-card > .source-mark { width: 50px; height: 50px; top: -24px; }
 .named-votes { padding: 16px; }
 .named-votes ul, .roster ul { margin: 10px 0 0; padding: 0; list-style: none; }
 .named-votes li, .roster li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -211,6 +222,9 @@ summary::-webkit-details-marker { display: none; }
 
 .account { position: relative; justify-self: end; }
 .account-button { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--paper); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .account-button:hover { background: var(--canvas); }
+}
 .account-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: min(260px, calc(100vw - 34px)); padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 32px #21182320; }
 .account-menu p { padding: 6px 8px 10px; overflow-wrap: anywhere; font-weight: 650; }
 .account-menu a, .account-menu button { display: block; width: 100%; padding: 9px 8px; text-align: left; text-decoration: none; border-radius: 7px; }

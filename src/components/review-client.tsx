@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SwipeActions } from "./swipe-actions";
-import { ApplicationCard } from "./cards";
+import { ApplicationCard, CardHoverScope } from "./cards";
 import type { Card, ReviewAction, ReviewState, View } from "@/lib/types";
 
 type ReviewInput = {
@@ -128,6 +128,21 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     setPending(false);
   }
 
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!swipe || !current || locked || event.defaultPrevented || event.repeat ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        (event.key !== "ArrowLeft" && event.key !== "ArrowRight") ||
+        document.querySelector("dialog[open]") ||
+        (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || event.target.closest("input, textarea, select, [role='textbox']")))) return;
+      event.preventDefault();
+      void perform(event.key === "ArrowLeft" ? "dislike" : "like", current);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   if (swipe) return <section className="swipe-wrap">
     <div className="swipe-head">
       <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
@@ -181,11 +196,11 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   return <>
     {error && <p role="alert" className="form-error">{error}</p>}
     {state.cards.length === 0 ? <div className="empty"><h2>No {liked ? "Liked" : "Disliked"} Applications</h2><Link href="/swipe">Open Swipe</Link></div> :
-      <div className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
+      <CardHoverScope as="div" className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
         <div className="card-actions">
           <button className="outline" disabled={pending} onClick={() => perform(liked ? "dislike" : "like", card)}>{liked ? "Dislike" : "Like"}</button>
           <button className="text-button" disabled={pending} onClick={() => perform("clear", card)}>Return to Queue</button>
         </div>
-      </ApplicationCard>)}</div>}
+      </ApplicationCard>)}</CardHoverScope>}
   </>;
 }

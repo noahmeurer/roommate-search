@@ -240,6 +240,34 @@ async function openSwipeDeck(page: Page, names: string[], summaries: Record<stri
   await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
 }
 
+for (const { key, action, direction } of [
+  { key: "ArrowLeft", action: "dislike", direction: -1 },
+  { key: "ArrowRight", action: "like", direction: 1 },
+]) {
+  test(`${key} saves ${action} and animates the card in that direction`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openSwipeDeck(page, ["Ada", "Bea"]);
+    const requests: string[] = [];
+    await page.route("**/api/review", async (route) => {
+      requests.push(route.request().postDataJSON().action);
+      await route.continue();
+    });
+    await page.getByRole("button", { name: "Open original messages for Ada" }).click();
+    await page.keyboard.press(key);
+    expect(requests).toEqual([]);
+    await page.getByRole("button", { name: "Close original messages" }).click();
+    await page.keyboard.press("ArrowUp");
+    expect(requests).toEqual([]);
+    const card = page.locator(".drag-card");
+    await page.keyboard.press(key);
+    await expect.poll(async () => (await card.evaluate((element) => {
+      return new DOMMatrix(getComputedStyle(element).transform).m41;
+    })) * direction > 20).toBe(true);
+    await expect(page.getByRole("heading", { name: "Bea" })).toBeVisible();
+    expect(requests).toEqual([action]);
+  });
+}
+
 for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
   test(`cards keep their height and long summaries scroll at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -263,6 +291,108 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     await expect(page.getByRole("dialog", { name: "Bea" })).toBeVisible();
   });
 }
+
+async function highlightWidth(locator: import("@playwright/test").Locator) {
+  return locator.evaluate((element) =>
+    getComputedStyle(element).borderTopColor === "rgb(90, 43, 104)" ? "2px" : "0px"
+  );
+}
+
+test("card highlights follow hover, dialog state, and keyboard focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openSwipeDeck(page, ["Ada", "Bea"]);
+  await expect.poll(() => highlightWidth(page.locator(".drag-card > .application-card"))).toBe("0px");
+  await expect.poll(() => highlightWidth(page.locator(".covered-card > .application-card").first())).toBe("0px");
+  for (const name of ["Ada", "Bea"]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await page.getByRole("button", { name: "Like", exact: true }).click();
+  }
+  await page.getByRole("link", { name: "My Decisions", exact: true }).click();
+  const cards = page.locator(".card-grid .application-card");
+  const card = cards.filter({ has: page.getByRole("heading", { name: "Bea" }) });
+  const other = cards.filter({ has: page.getByRole("heading", { name: "Ada" }) });
+  const trigger = card.getByRole("button", { name: /Open original messages/ });
+  await page.mouse.move(1, 1);
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
+  await card.locator(".profile-summary").hover();
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  await expect.poll(() => highlightWidth(other)).toBe("0px");
+  await card.locator(".profile-summary").click();
+  const dialog = page.getByRole("dialog", { name: "Bea" });
+  const close = dialog.getByRole("button", { name: "Close original messages" });
+  await expect(close).toBeFocused();
+  await expect.poll(() => highlightWidth(close)).toBe("2px");
+  await page.mouse.move(1, 1);
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
+  await expect.poll(() => highlightWidth(trigger)).toBe("0px");
+  await other.locator(".profile-summary").hover();
+  await trigger.focus();
+  await trigger.press("Enter");
+  await expect.poll(() => highlightWidth(other)).toBe("0px");
+  await expect(close).toBeFocused();
+  await expect.poll(() => highlightWidth(close)).toBe("2px");
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link")).toBeFocused();
+  await expect.poll(() => highlightWidth(close)).toBe("0px");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  await trigger.click({ position: { x: 15, y: 15 } });
+  await page.mouse.click(1, 1);
+  await expect(dialog).not.toBeVisible();
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
+  await trigger.click({ position: { x: 15, y: 15 } });
+  const bounds = (await card.boundingBox())!;
+  await page.mouse.move(bounds.x + 15, bounds.y + 15);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  const summary = card.locator(".profile-summary");
+  await summary.hover();
+  await expect.poll(() => highlightWidth(card)).toBe("2px");
+  await page.mouse.move(1, 1);
+  await expect.poll(() => highlightWidth(card)).toBe("0px");
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  const ranking = page.locator(".candidate").filter({ hasText: "Bea" });
+  await ranking.locator(":scope > summary").click();
+  const rankedCard = ranking.locator(".application-card");
+  await rankedCard.locator(".profile-summary").hover();
+  await expect.poll(() => highlightWidth(rankedCard)).toBe("2px");
+  await rankedCard.locator(".profile-summary").click();
+  await page.mouse.move(1, 1);
+  await expect.poll(() => highlightWidth(rankedCard)).toBe("2px");
+  await page.getByRole("dialog").getByRole("button", { name: "Close original messages" }).click();
+  await page.mouse.move(1, 1);
+  await expect.poll(() => highlightWidth(rankedCard)).toBe("0px");
+});
+
+test("touch highlights the selected decision card only while its dialog is open", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  try {
+    await openSwipeDeck(page, ["Ada", "Bea"]);
+    for (const name of ["Ada", "Bea"]) {
+      await expect(page.getByRole("heading", { name })).toBeVisible();
+      await page.getByRole("button", { name: "Like", exact: true }).tap();
+    }
+    await page.getByRole("link", { name: "My Decisions", exact: true }).tap();
+    const card = page.locator(".card-grid .application-card").filter({ has: page.getByRole("heading", { name: "Bea" }) });
+    const other = page.locator(".card-grid .application-card").filter({ has: page.getByRole("heading", { name: "Ada" }) });
+    await expect.poll(() => highlightWidth(card)).toBe("0px");
+    await card.locator(".profile-summary").tap();
+    await expect.poll(() => highlightWidth(card)).toBe("2px");
+    await expect.poll(() => highlightWidth(other)).toBe("0px");
+    const close = page.getByRole("dialog").getByRole("button", { name: "Close original messages" });
+    await expect(close).toBeFocused();
+    await expect.poll(() => highlightWidth(close)).toBe("2px");
+    await close.tap();
+    await expect.poll(() => highlightWidth(card)).toBe("0px");
+  } finally {
+    await context.close();
+  }
+});
 
 function holdReview() {
   let release!: () => void;
