@@ -43,6 +43,8 @@ p { line-height: 1.6; }
   overflow-x: hidden;
   overscroll-behavior-y: contain;
 }
+/* iOS ignores overscroll-behavior on a dialog that cannot scroll, so the page must stop scrolling itself. */
+.page-scroll:has(.message-dialog[open]) { overflow-y: hidden; }
 .nav-inner { max-width: 1180px; min-height: 75px; margin: auto; padding: 0 32px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 22px; }
 .brand-link, .header nav a { text-decoration: none; }
 .brand { display: inline-flex; align-items: center; white-space: nowrap; gap: 9px; font-size: .92rem; font-weight: 730; letter-spacing: -.035em; }
