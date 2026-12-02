@@ -46,7 +46,8 @@ test("real Auth invite and recovery set working passwords, and revocation invali
     p_wg:"test-wg",p_flat:"test-flat",p_wg_date:null,p_flat_date:null,
   });
   if (home.error) throw home.error;
-  const organizer = await browser.newPage();
+  const organizerContext = await browser.newContext({permissions:["clipboard-read","clipboard-write"]});
+  const organizer = await organizerContext.newPage();
   const invited = await browser.newPage();
   await invited.goto("/dashboard");
   await expect(invited.getByRole("heading", { name: "Sign In" })).toBeVisible();
@@ -57,9 +58,11 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await invite.getByLabel("Display Name").fill("Test Roommate");
   await invite.getByLabel("Email").fill(email);
   await invite.getByRole("button",{name:"Generate Invitation"}).click();
-  const invitation = invite.getByLabel("Share This One-Time Link");
-  await expect(invitation).toHaveValue(/\/auth\/setup#/);
-  await setPassword(invited,await invitation.inputValue(),firstPassword);
+  await invite.getByRole("button",{name:"Copy Link"}).click();
+  await expect(invite.getByRole("button",{name:"Link Copied"})).toBeVisible();
+  const invitation = await organizer.evaluate(() => navigator.clipboard.readText());
+  expect(invitation).toMatch(/\/auth\/setup#/);
+  await setPassword(invited,invitation,firstPassword);
   await signIn(invited,email,firstPassword);
   await expect(invited.getByRole("heading",{name:"Swipe"})).toBeVisible();
   await invited.getByRole("button",{name:"Account"}).click();
@@ -68,9 +71,11 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   const recover = organizer.locator("form").filter({has:organizer.getByRole("button",{name:"Generate Recovery Link"})});
   await recover.getByLabel("Email").fill(email);
   await recover.getByRole("button",{name:"Generate Recovery Link"}).click();
-  const recovery = recover.getByLabel("Share This One-Time Link");
-  await expect(recovery).toHaveValue(/type=recovery/);
-  await setPassword(invited,await recovery.inputValue(),newPassword);
+  await recover.getByRole("button",{name:"Copy Link"}).click();
+  await expect(recover.getByRole("button",{name:"Link Copied"})).toBeVisible();
+  const recovery = await organizer.evaluate(() => navigator.clipboard.readText());
+  expect(recovery).toMatch(/type=recovery/);
+  await setPassword(invited,recovery,newPassword);
   await signIn(invited,email,firstPassword);
   await expect(invited.getByRole("alert")).toBeVisible();
   await signIn(invited,email,newPassword);

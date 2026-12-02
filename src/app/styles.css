@@ -202,6 +202,9 @@ summary::-webkit-details-marker { display: none; }
 .stack-form input:not([type=hidden]) { background: white; padding: 11px; border: 1px solid #c9c4c5; border-radius: 9px; font-size: 1rem; min-width: 0; }
 .solid { background: var(--ink); color: white; border: 0; border-radius: 9px; padding: 11px 13px; font-weight: 680; }
 .solid:hover:not(:disabled) { background: var(--plum); }
+.copy-link { display: grid; gap: 6px; }
+.copy-link .muted { margin: 0; min-height: 1.4em; font-size: .85rem; }
+.copy-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
 .muted { color: var(--muted); margin-top: 9px; }
 .form-error { color: #923934; background: #fff2ef; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: .9rem; }
 @media (max-width: 760px) {
