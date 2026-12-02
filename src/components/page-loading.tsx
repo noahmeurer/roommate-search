@@ -1,3 +1,4 @@
+import { DecisionsHeading, DecisionsPlaceholders } from "./decisions-heading";
 import { SwipeActions } from "./swipe-actions";
 import { ViewportPlaceholders } from "./viewport-placeholders";
 
@@ -11,11 +12,8 @@ export function PageLoading({ page }: { page: keyof typeof titles }) {
       <div className="loading-panel loading-card" aria-hidden="true" />
       <SwipeActions disabled />
     </section> : page === "decisions" ? <>
-      <div className="page-heading">
-        <h1>My Decisions</h1>
-        <div className="segmented loading-tabs" aria-hidden="true"><span>Liked</span><span>Disliked</span></div>
-      </div>
-      <ViewportPlaceholders kind="cards" />
+      <DecisionsHeading />
+      <DecisionsPlaceholders />
     </> : <>
       <h1 className="loading-heading">{titles[page]}</h1>
       {page === "dashboard" ? <>

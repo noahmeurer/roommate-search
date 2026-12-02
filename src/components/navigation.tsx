@@ -3,7 +3,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
-function NavigationStatus({ label }: { label: string }) {
+export function NavigationStatus({ label }: { label: string }) {
   const { pending } = useLinkStatus();
   return <>
     <span className="navigation-indicator" data-pending={pending || undefined} aria-hidden="true" />

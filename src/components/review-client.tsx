@@ -179,12 +179,6 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
 
   const liked = view === "liked";
   return <>
-    <div className="page-heading"><h1>My Decisions</h1>
-      <div className="segmented" role="group" aria-label="Decision Type">
-        <Link href="/my-decisions" aria-current={liked ? "page" : undefined}>Liked</Link>
-        <Link href="/my-decisions?show=disliked" aria-current={!liked ? "page" : undefined}>Disliked</Link>
-      </div>
-    </div>
     {error && <p role="alert" className="form-error">{error}</p>}
     {state.cards.length === 0 ? <div className="empty"><h2>No {liked ? "Liked" : "Disliked"} Applications</h2><Link href="/swipe">Open Swipe</Link></div> :
       <div className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
