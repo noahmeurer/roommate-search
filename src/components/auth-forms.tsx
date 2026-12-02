@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Copy } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { setPassword, shareLink, signIn } from "@/app/actions";
 
@@ -46,6 +47,30 @@ export function ShareLinkForm({ type }: { type: "invite" | "recovery" }) {
     <label>Email<input name="email" type="email" required /></label>
     {state.error && <p role="alert" className="form-error">{state.error}</p>}
     <button className="solid" disabled={pending}>{pending ? "Generating…" : type === "invite" ? "Generate Invitation" : "Generate Recovery Link"}</button>
-    {state.link && <label>Share This One-Time Link<input value={state.link} readOnly onFocus={(event) => event.target.select()} /></label>}
+    {state.link && <CopyLinkButton key={state.link} link={state.link} />}
   </form>;
+}
+
+function CopyLinkButton({ link }: { link: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(link);
+      setStatus("copied");
+      timer.current = setTimeout(() => setStatus("idle"), 2000);
+    } catch {
+      setStatus("failed");
+    }
+  }
+  return <div className="copy-link">
+    <button type="button" className="solid copy-button" onClick={copy}>
+      {status === "copied" ? <Check aria-hidden size={18} /> : <Copy aria-hidden size={18} />}
+      {status === "copied" ? "Link Copied" : "Copy Link"}
+    </button>
+    <p role="status" className="muted">{status === "copied" ? "The one-time link is on your clipboard." : ""}</p>
+    {status === "failed" && <label>Copy This One-Time Link<input value={link} readOnly autoFocus onFocus={(event) => event.target.select()} /></label>}
+  </div>;
 }
