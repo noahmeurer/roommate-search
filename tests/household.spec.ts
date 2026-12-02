@@ -48,6 +48,8 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   if (home.error) throw home.error;
   const organizer = await browser.newPage();
   const invited = await browser.newPage();
+  await invited.goto("/dashboard");
+  await expect(invited.getByRole("heading", { name: "Sign In" })).toBeVisible();
   await signIn(organizer,owner,ownerPassword);
   await organizer.getByRole("button",{name:"Account"}).click();
   await organizer.getByRole("link",{name:"Manage Household"}).click();
@@ -73,6 +75,12 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await expect(invited.getByRole("alert")).toBeVisible();
   await signIn(invited,email,newPassword);
   await expect(invited.getByRole("heading",{name:"Swipe"})).toBeVisible();
+  await expect(invited.getByRole("link",{name:"Organizer",exact:true})).toHaveCount(0);
+  await invited.goto("/organizer");
+  await expect(invited).toHaveURL("/swipe");
+  await invited.getByRole("link",{name:"Dashboard"}).click();
+  await expect(invited.getByRole("heading",{name:"Review Coverage"})).toBeVisible();
+  await expect(invited.getByRole("link",{name:"Dashboard"})).toHaveAttribute("aria-current","page");
 
   await organizer.reload();
   await organizer.getByRole("button",{name:"Edit Test Roommate"}).click();
@@ -82,12 +90,12 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await organizer.getByRole("button",{name:"Remove Renamed Roommate"}).click();
   await expect(organizer.getByRole("button",{name:"Cancel"})).toBeFocused();
   await organizer.getByRole("button",{name:"Cancel"}).click();
-  await invited.goto("/dashboard");
+  await invited.getByRole("link",{name:"Swipe",exact:true}).click();
   await expect(invited.getByRole("heading",{name:"Dashboard"})).toBeVisible();
   await organizer.getByRole("button",{name:"Remove Renamed Roommate"}).click();
   await organizer.getByRole("button",{name:"Remove Member"}).click();
   await expect(organizer.getByText("Renamed Roommate")).toHaveCount(0);
-  await invited.goto("/dashboard");
+  await invited.getByRole("link",{name:"Swipe",exact:true}).click();
   await expect(invited.getByRole("heading",{name:"Sign In"})).toBeVisible();
 });
 

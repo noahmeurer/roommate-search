@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import type { Membership } from "./types";
 
 export function setting(name: string) {
@@ -42,8 +43,8 @@ export async function membership() {
   return { client, user, member: data as Membership };
 }
 
-export async function requireMember() {
+export const requireMember = cache(async function requireMember() {
   const session = await membership();
   if (!session) redirect("/login");
   return session;
-}
+});

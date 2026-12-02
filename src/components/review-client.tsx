@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, RotateCcw, SkipForward, X } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SwipeActions } from "./swipe-actions";
 import { ApplicationCard, CardHoverScope } from "./cards";
 import type { Card, ReviewAction, ReviewState, View } from "@/lib/types";
 
@@ -186,23 +187,13 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
           </motion.div>;
         })}
       </div>
-      <div className="swipe-actions" aria-label="Review This Applicant">
-        <button className="vote-button dislike" disabled={locked} onClick={() => perform("dislike", current)}><X /> Dislike</button>
-        <button className="vote-button skip" disabled={locked} onClick={() => perform("skip", current)}><SkipForward /> Skip</button>
-        <button className="vote-button like" disabled={locked} onClick={() => perform("like", current)}><Heart /> Like</button>
-      </div>
+      <SwipeActions disabled={locked} onDecision={(action) => void perform(action, current)} />
     </> : !locked &&
       <div className="empty"><h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
   </section>;
 
   const liked = view === "liked";
   return <>
-    <div className="page-heading"><h1>My Decisions</h1>
-      <div className="segmented" role="group" aria-label="Decision Type">
-        <Link href="/my-decisions" aria-current={liked ? "page" : undefined}>Liked</Link>
-        <Link href="/my-decisions?show=disliked" aria-current={!liked ? "page" : undefined}>Disliked</Link>
-      </div>
-    </div>
     {error && <p role="alert" className="form-error">{error}</p>}
     {state.cards.length === 0 ? <div className="empty"><h2>No {liked ? "Liked" : "Disliked"} Applications</h2><Link href="/swipe">Open Swipe</Link></div> :
       <CardHoverScope as="div" className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
