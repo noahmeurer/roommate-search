@@ -203,6 +203,8 @@ summary::-webkit-details-marker { display: none; }
 .named-votes ul, .roster ul { margin: 10px 0 0; padding: 0; list-style: none; }
 .named-votes li, .roster li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .roster { margin-top: 19px; }
+.roster:has(+ .panel-grid) { margin-top: 0; }
+.roster + .panel-grid { margin-top: 19px; }
 .roster small { color: var(--muted); margin-left: 6px; }
 .auth-layout { min-height: 100dvh; padding: 28px; display: grid; place-items: center; }
 .auth-panel { width: min(100%,430px); background: white; padding: 33px; border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 14px 35px #271c2d0b; }

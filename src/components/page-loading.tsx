@@ -27,11 +27,11 @@ export function PageLoading({ page }: { page: keyof typeof titles }) {
       </> : page === "householdView" ? <div aria-hidden="true">
         <div className="panel roster loading-panel loading-roster" />
       </div> : <div aria-hidden="true">
+        <div className="panel roster loading-panel loading-roster" />
         <div className="panel-grid">
           <div className="loading-panel loading-invite" />
           <div className="loading-panel loading-recovery" />
         </div>
-        <div className="panel roster loading-panel loading-roster" />
       </div>}
     </>}
   </div>;
