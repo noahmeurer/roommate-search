@@ -144,7 +144,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   });
 
   const undo = <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
-    disabled={!state.undo_event_id || locked} onClick={() => perform("undo")}><RotateCcw size={17} /> <span>Undo</span></button>;
+    disabled={!state.undo_event_id || locked} onClick={() => perform("undo")}><RotateCcw size={18} /></button>;
 
   if (swipe) return <section className="swipe-wrap">
     <h1 className="screen-reader-only">Swipe</h1>
@@ -152,7 +152,6 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     {retry && <button className="outline" disabled={pending} onClick={() => perform(retry.action, undefined, retry)}>Retry Save</button>}
     {current ? <>
       <div className="swipe-stage">
-        {undo}
         {cards.map((card, index) => {
           const covered = index !== 0;
           const leaving = !covered && phase === "leaving";
@@ -184,6 +183,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
           >
             <ApplicationCard card={card} />
             {!covered && <motion.div className="swipe-tint" aria-hidden style={{ backgroundColor: tint }} />}
+            {undo}
           </motion.div>;
         })}
       </div>

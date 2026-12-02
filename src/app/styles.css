@@ -80,9 +80,10 @@ p { line-height: 1.6; }
 .content:has(> h1.screen-reader-only, > .page-heading) { padding-top: 28px; }
 .swipe-wrap { max-width: 490px; margin: 0 auto; }
 .swipe-wrap > :is(.form-error, .outline) { margin-bottom: 40px; }
-.undo { position: absolute; z-index: 2; top: 14px; left: 16px; background: var(--paper); border: 1px solid var(--border); border-radius: 50px; padding: 6px 10px; color: var(--ink); display: inline-flex; gap: 5px; align-items: center; font-size: .78rem; font-weight: 650; }
-.undo:disabled { opacity: .45; }
-.undo:hover:not(:disabled), .outline:hover { background: var(--plum-light); }
+.undo { position: absolute; z-index: 2; top: 10px; left: 13px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); }
+.undo:disabled { color: var(--muted); }
+.undo:hover:not(:disabled) { color: var(--plum); }
+.outline:hover { background: var(--plum-light); }
 .swipe-stage { position: relative; isolation: isolate; }
 .covered-card { position: absolute; z-index: -1; inset: 0 12px -8px; display: flex; clip-path: inset(-42px 0 -8px); }
 .covered-card .application-card { width: 100%; }
@@ -215,8 +216,6 @@ summary::-webkit-details-marker { display: none; }
   .content { padding: 33px 18px 50px; }
   .content:has(> .swipe-wrap, > .loading-swipe-page) { padding-block: 44px 16px; }
   .content:has(> h1.screen-reader-only, > .page-heading) { padding-top: 22px; }
-  .undo { top: 12px; left: 12px; padding: 7px; }
-  .undo span { display: none; }
   .card-grid { --placeholder-columns: 1; }
   .panel-grid { grid-template-columns: 1fr; }
   .application-card, .application-card.has-female-tag { padding: 52px 19px 19px; }
