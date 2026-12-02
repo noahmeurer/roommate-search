@@ -1,15 +1,14 @@
 import { redirect } from "next/navigation";
 import { HouseholdRoster } from "@/components/household-roster";
 import { ShareLinkForm } from "@/components/auth-forms";
-import { requireMember, service } from "@/lib/supabase";
+import { requireMember } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 export default async function Organizer() {
-  const { member } = await requireMember();
+  const { client, member } = await requireMember();
   if (member.role !== "organizer") redirect("/swipe");
-  const { data: members, error } = await service().from("memberships")
-    .select("id,display_name,active,role").eq("household_id", member.household_id).eq("active", true).order("display_name");
+  const { data: members, error } = await client.rpc("household_members", { p_household: member.household_id });
   return <>
     <h1>Manage Household</h1>
     <div className="panel-grid">
@@ -19,7 +18,7 @@ export default async function Organizer() {
     <section className="panel roster">
       <h2>Household Members</h2>
       {error && <p role="alert">The member list could not be loaded.</p>}
-      <HouseholdRoster members={members ?? []} />
+      <HouseholdRoster members={members ?? []} editable />
     </section>
   </>;
 }

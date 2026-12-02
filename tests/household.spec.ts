@@ -83,6 +83,14 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await expect(invited.getByRole("link",{name:"Organizer",exact:true})).toHaveCount(0);
   await invited.goto("/organizer");
   await expect(invited).toHaveURL("/swipe");
+  await invited.getByRole("button",{name:"Account"}).click();
+  await invited.getByRole("link",{name:"View Household"}).click();
+  await expect(invited.getByRole("heading",{name:"Household Members"})).toBeVisible();
+  await expect(invited.getByText("Test Organizer")).toBeVisible();
+  await expect(invited.getByText("Test Roommate")).toBeVisible();
+  await expect(invited.getByRole("button",{name:/^(Edit|Remove) /})).toHaveCount(0);
+  await invited.goto("/manage-household");
+  await expect(invited).toHaveURL("/swipe");
   await invited.getByRole("link",{name:"Dashboard"}).click();
   await expect(invited.getByRole("heading",{name:"Review Coverage"})).toBeVisible();
   await expect(invited.getByRole("link",{name:"Dashboard"})).toHaveAttribute("aria-current","page");

@@ -29,5 +29,5 @@ export type ReviewState = {
   cards: Card[];
   undo_event_id: number | null;
   volume: { day: string; source: Source; count: number }[] | null;
-  coverage: { total: number; all_reviewed: number; you_reviewed: number } | null;
+  coverage: { total: number; others_reviewed: number; you_reviewed: number } | null;
 };
