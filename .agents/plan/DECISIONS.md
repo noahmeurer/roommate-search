@@ -54,7 +54,7 @@ One daily application volume chart shows WGZimmer and Flatfox series. It counts 
 
 Every member can open **View Household** from the account menu. It lists the active members with their names, roles, and current Like and Dislike totals, without invitation, recovery, edit, or remove controls. Organizers keep **Manage Household**, which shows the same list and counts with the edit and remove controls. A Skip is not counted in a member's totals.
 
-The candidate list sorts by likes, highest first. For equal likes, sort by earliest qualifying email received. The Dashboard shows like and dislike totals before or after the viewer votes. The swipe cards omit vote totals. A viewer can see named votes for an applicant only while they have a current Like or Dislike for that applicant.
+The candidate list sorts by likes, highest first. For an equal number of likes, fewer dislikes rank higher. For an equal number of likes and dislikes, sort by earliest qualifying email received. The Dashboard shows like and dislike totals before or after the viewer votes. The swipe cards omit vote totals. A viewer can see named votes for an applicant only while they have a current Like or Dislike for that applicant.
 
 ## Database design
 

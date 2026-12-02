@@ -11,7 +11,7 @@ const listing = "10000000-0000-4000-8000-000000000004";
 const mailbox = "10000000-0000-4000-8000-000000000006";
 const ids = { a: "20000000-0000-4000-8000-000000000001", b: "20000000-0000-4000-8000-000000000002", c: "20000000-0000-4000-8000-000000000003" };
 const migrations = new URL("../supabase/migrations/", import.meta.url);
-type Card = { id: string; likes?: number; last_event_id: number | null; named_votes?: { name: string; state: string }[] | null };
+type Card = { id: string; likes?: number; dislikes?: number; last_event_id: number | null; named_votes?: { name: string; state: string }[] | null };
 type State = { cards: Card[]; undo_event_id: number | null; coverage: { others_reviewed: number; you_reviewed: number; total: number } };
 
 async function database() {
@@ -95,6 +95,43 @@ test("dashboard hides named votes until the viewer votes and stops serving a rev
     await db.query("update public.memberships set active=false where user_id=$1",[roommate]);
     await actor(db,roommate);
     await assert.rejects(() => state(db,"dashboard"), {code:"42501"});
+  } finally { await db.close(); }
+});
+
+test("dashboard ranks fewer dislikes above more dislikes when likes are equal, and swipe keeps arrival order", async () => {
+  const db = await database();
+  const third = "10000000-0000-4000-8000-000000000007";
+  const oneDislike = "20000000-0000-4000-8000-000000000004";
+  const unvoted = "20000000-0000-4000-8000-000000000005";
+  try {
+    await db.query("insert into auth.users values ($1)", [third]);
+    await db.query(`insert into public.memberships(household_id,user_id,display_name,role)
+      values ($1,$2,'Third Reviewer','roommate')`, [home, third]);
+    await addCard(db, ids.a, "2026-11-28T10:00:00Z");
+    await addCard(db, ids.b, "2026-11-28T11:00:00Z");
+    await addCard(db, ids.c, "2026-11-28T12:00:00Z");
+    await addCard(db, oneDislike, "2026-11-28T13:00:00Z");
+    await addCard(db, unvoted, "2026-11-28T14:00:00Z");
+    await actor(db, first);
+    assert.equal(await vote(db, ids.a, "like", null), "saved");
+    assert.equal(await vote(db, ids.c, "like", null), "saved");
+    await actor(db, roommate);
+    assert.equal(await vote(db, ids.a, "dislike", null), "saved");
+    assert.equal(await vote(db, ids.b, "dislike", null), "saved");
+    assert.equal(await vote(db, ids.c, "dislike", null), "saved");
+    assert.equal(await vote(db, oneDislike, "dislike", null), "saved");
+    await actor(db, third);
+    assert.equal(await vote(db, ids.a, "dislike", null), "saved");
+    assert.equal(await vote(db, ids.b, "dislike", null), "saved");
+    await actor(db, first);
+    assert.deepEqual((await state(db, "dashboard")).cards.map(({ id, likes, dislikes }) => ({ id, likes, dislikes })), [
+      { id: ids.c, likes: 1, dislikes: 1 },
+      { id: ids.a, likes: 1, dislikes: 2 },
+      { id: unvoted, likes: 0, dislikes: 0 },
+      { id: oneDislike, likes: 0, dislikes: 1 },
+      { id: ids.b, likes: 0, dislikes: 2 },
+    ]);
+    assert.deepEqual((await state(db)).cards.map((card) => card.id), [ids.b, oneDislike]);
   } finally { await db.close(); }
 });
 
