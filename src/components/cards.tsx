@@ -24,7 +24,7 @@ function MessageText({ text }: { text: string }) {
 
 function OriginalMessages({ card, dialogRef, triggerRef, openedByPointer }: { card: Card; dialogRef: React.RefObject<HTMLDialogElement | null>; triggerRef: React.RefObject<HTMLButtonElement | null>; openedByPointer: React.RefObject<boolean> }) {
   const titleId = useId();
-  return <dialog ref={dialogRef} className="message-dialog" aria-labelledby={titleId}
+  return <dialog ref={dialogRef} className="message-dialog" aria-labelledby={titleId} tabIndex={-1} autoFocus
     onClose={() => {
       const trigger = triggerRef.current;
       if (!trigger) return;
@@ -41,7 +41,7 @@ function OriginalMessages({ card, dialogRef, triggerRef, openedByPointer }: { ca
     }}>
     <div className="message-dialog-heading">
       <h2 id={titleId}>{card.display_name ?? "Name Not Stated"}</h2>
-      <button className="message-dialog-close" aria-label="Close original messages" autoFocus onClick={() => dialogRef.current?.close()}><X size={20} /></button>
+      <button className="message-dialog-close" aria-label="Close original messages" onClick={() => dialogRef.current?.close()}><X size={20} /></button>
     </div>
     <div className="message-dialog-content">{card.messages.map((message) => <section key={message.id} className="message">
       <time dateTime={message.received_at}>{receivedDate.format(new Date(message.received_at))}</time>
@@ -121,7 +121,6 @@ export function ApplicationCard({ card, children }: { card: Card; children?: Rea
       const dialog = dialogRef.current;
       if (!dialog || dialog.open) return;
       dialog.showModal();
-      dialog.querySelector<HTMLButtonElement>(".message-dialog-close")?.focus();
     }}>
     <button ref={triggerRef} className="card-open"
       onBlur={(event) => event.currentTarget.removeAttribute("data-pointer-return")}
