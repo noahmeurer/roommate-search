@@ -1,5 +1,5 @@
 import { ChevronDown, Heart, X } from "lucide-react";
-import { ApplicationCard, SourceMark } from "./cards";
+import { ApplicationCard, CardHoverScope, SourceMark } from "./cards";
 import type { ReviewState } from "@/lib/types";
 import { formatApplicationTime } from "@/lib/application-time";
 
@@ -53,7 +53,7 @@ export function DashboardContents({ state }: { state: ReviewState }) {
         </div>)}</div>
       </section>
     </div>
-    <section className="ranking"><h2>Candidate Ranking</h2>
+    <CardHoverScope as="section" className="ranking"><h2>Candidate Ranking</h2>
       {state.cards.length === 0 ? <p className="muted">No applications yet.</p> : state.cards.map((card) =>
         <details className="candidate" key={card.id}>
           <summary>
@@ -73,6 +73,6 @@ export function DashboardContents({ state }: { state: ReviewState }) {
           </div>
         </details>
       )}
-    </section>
+    </CardHoverScope>
   </>;
 }
