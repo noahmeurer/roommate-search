@@ -86,11 +86,18 @@ export async function setPassword(_: Result, form: FormData): Promise<Result> {
   redirect("/login?password=set");
 }
 
-export async function revokeMember(form: FormData) {
+export async function updateMember(_: Result, form: FormData): Promise<Result> {
   const { member } = await requireMember();
   const id = z.string().uuid().safeParse(form.get("member"));
-  if (member.role !== "organizer" || !id.success || id.data === member.id) return;
-  await service().from("memberships").update({ active: false })
-    .eq("household_id", member.household_id).eq("id", id.data).eq("role", "roommate");
-  redirect("/organizer");
+  const operation = form.get("operation");
+  const name = z.string().trim().min(1).max(120).safeParse(form.get("name"));
+  if (member.role !== "organizer" || !id.success || !["rename", "remove"].includes(String(operation))) return { error: "This change could not be made." };
+  if (operation === "rename" && !name.success) return { error: "Enter a display name of up to 120 characters." };
+  if (operation === "remove" && id.data === member.id) return { error: "This member cannot be removed." };
+  let query = service().from("memberships").update(operation === "rename" ? { display_name: name.data! } : { active: false })
+    .eq("household_id", member.household_id).eq("id", id.data).eq("active", true);
+  if (operation === "remove") query = query.eq("role", "roommate");
+  const { data, error } = await query.select("id").maybeSingle();
+  if (error || !data) return { error: "This change could not be made. Please try again." };
+  return {};
 }

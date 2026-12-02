@@ -11,11 +11,10 @@ function NavigationStatus({ label }: { label: string }) {
   </>;
 }
 
-export function Navigation({ organizer }: { organizer: boolean }) {
+export function Navigation() {
   const pathname = usePathname();
   const nav = [
     ["/swipe", "Swipe"], ["/my-decisions", "My Decisions"], ["/dashboard", "Dashboard"],
-    ...(organizer ? [["/organizer", "Organizer"]] : []),
   ];
   return <nav aria-label="Main navigation">{nav.map(([path, label]) =>
     <Link key={path} href={path} aria-label={label} aria-current={pathname === path ? "page" : undefined}>

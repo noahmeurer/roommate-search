@@ -34,7 +34,7 @@ The applicant's name is the main heading at the top of the card, below the round
 
 Use the name the applicant gives in their message. If they give only a first name or nickname, keep the surname supplied by the listing notification when it clearly belongs to the same person. For Flatfox, use the subject when it names the applicant and the applicant's sender display name otherwise. For WGZimmer, use the name in the introductory line at the start of the email body.
 
-The summary states a few personal facts in direct, natural sentences. Work or studies, interests, and shared-living experience are examples. A summary can be short and leave out topics the applicant did not cover. Keep the focus on the person and leave the Female tag to the card. Move-in timing and viewing availability stay out of the extracted fields and summary. The expanded card shows the accepted text in the original language, including links and contact details the applicant wrote in the body, with only minimal formatting changes. On messages with an attachment, the expanded card shows “Attachment included” beside the original message.
+Cards use a consistent height based on Jan Habegger’s original card, with aligned profile fields and a scrollable summary when its text exceeds the available space. The summary states a few personal facts in direct, natural sentences. Work or studies, interests, and shared-living experience are examples. A summary can be short and leave out topics the applicant did not cover. Keep the focus on the person and leave the Female tag to the card. Move-in timing and viewing availability stay out of the extracted fields and summary. The expanded card shows the accepted text in the original language, including links and contact details the applicant wrote in the body, with only minimal formatting changes. On messages with an attachment, the expanded card shows “Attachment included” beside the original message.
 
 ## Swipe and My Decisions
 
@@ -42,7 +42,11 @@ The bottom buttons are Dislike, Skip, and Like, in that order. Swiping left or r
 
 Each roommate starts with the oldest qualifying applications first. A skipped card stays undecided and moves to the end of the queue as it exists at that moment. New applications join behind every card already in the queue, including earlier skips. If the roommate skips a card again, it moves behind the new arrivals. The order survives a refresh or a break between sessions.
 
-**My Decisions** places a sliding **Liked / Disliked** toggle above a single collection of cards. The selected setting shows only its matching cards, newest decision first. Original messages open in a centered, scrollable dialog that fits desktop and phone screens and closes with the close button, Escape, or a click outside it. Swipe and Dashboard keep their inline message expansion. A roommate can change a vote from the card or return it to the queue. Every change updates the shared counts.
+**My Decisions** places a sliding **Liked / Disliked** toggle above a single collection of cards. The selected setting shows only its matching cards, newest decision first. Tapping a card on Swipe, My Decisions, or the expanded Dashboard ranking opens its original messages in the same centered, scrollable dialog. It fits desktop and phone screens and closes with the close button, Escape, or a click outside it. A roommate can change a vote from the card or return it to the queue. Every change updates the shared counts.
+
+## Navigation and Scrolling
+
+Keep the shared header visible while signed-in page content scrolls. On phones, align the brand and account button in the first row and center the three tabs in the second row. Fit the Swipe card and its actions on a typical portrait phone, with scrolling available on short screens or with larger text.
 
 ## Dashboard
 

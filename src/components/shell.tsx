@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOut } from "@/app/actions";
+import { AccountMenu } from "@/components/account-menu";
 import type { Membership } from "@/lib/types";
 import { Navigation } from "@/components/navigation";
 
@@ -11,16 +11,16 @@ export function Shell({ member, children }: {
   member: Membership;
   children: React.ReactNode;
 }) {
-  return <>
+  return <div className="app-shell">
     <header className="header">
       <div className="nav-inner">
         <Link href="/swipe" className="brand-link"><Brand /></Link>
-        <Navigation organizer={member.role === "organizer"} />
-        <form action={signOut} className="signout">
-          <span>{member.display_name}</span><button className="text-button" type="submit">Sign Out</button>
-        </form>
+        <Navigation />
+        <AccountMenu member={member} />
       </div>
     </header>
-    <main className="content">{children}</main>
-  </>;
+    <main className="page-scroll">
+      <div className="content">{children}</div>
+    </main>
+  </div>;
 }
