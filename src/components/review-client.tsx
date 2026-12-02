@@ -41,31 +41,66 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   const [state, setState] = useState(initial);
   const [pending, setPending] = useState(false);
   const [phase, setPhase] = useState<"leaving" | "advanced" | null>(null);
+  const [entering, setEntering] = useState<Card | null>(null);
+  const lastSwipe = useRef<{ card: Card; direction: 1 | -1 | 0 } | null>(null);
+  const entry = useRef<{ direction: 1 | -1 | 0; done: () => void } | null>(null);
   const [retry, setRetry] = useState<ReviewInput | null>(null);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
   const mounted = useRef(false);
   const x = useMotionValue(0);
+  const opacity = useMotionValue(1);
   const rotate = useTransform(x, [-200, 200], [-7, 7]);
   const tint = useTransform(x, [-120, 0, 120], ["rgba(190, 60, 70, .2)", "rgba(190, 60, 70, 0)", "rgba(50, 150, 95, .2)"]);
   const dragControls = useDragControls();
   const reduceMotion = useReducedMotion();
   useEffect(() => {
-    if (!inFlight.current) setState(initial);
+    if (inFlight.current) return;
+    lastSwipe.current = null;
+    setState(initial);
   }, [initial]);
   const swipe = view === "swipe";
-  const cards = phase === "advanced" ? state.cards.slice(1) : state.cards;
+  const cards = entering ? [entering, ...state.cards.filter((card) => card.id !== entering.id)] :
+    phase === "advanced" ? state.cards.slice(1) : state.cards;
   const current = cards[0];
   const locked = pending || retry !== null;
 
-  useLayoutEffect(() => { x.jump(0); }, [current?.id, x]);
+  useLayoutEffect(() => {
+    const pendingEntry = entry.current;
+    entry.current = null;
+    if (!pendingEntry) {
+      x.jump(0);
+      return;
+    }
+    const { direction, done } = pendingEntry;
+    if (direction === 0) {
+      x.jump(0);
+      opacity.jump(0);
+      void animate(opacity, 1, { duration: 0.18, ease: "easeOut" }).then(done);
+    } else {
+      x.jump(direction * (window.innerWidth + 200));
+      void animate(x, 0, { duration: 0.22, ease: "easeOut" }).then(done);
+    }
+  }, [current?.id, x, opacity]);
   useLayoutEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
 
+  async function bringBack() {
+    const swiped = lastSwipe.current;
+    lastSwipe.current = null;
+    if (!swiped || reduceMotion || state.cards[0]?.id === swiped.card.id) return;
+    dragControls.cancel();
+    await new Promise<void>((done) => {
+      entry.current = { direction: swiped.direction, done };
+      setEntering(swiped.card);
+    });
+  }
+
   async function moveDeck(action: ReviewAction) {
-    if (action === "undo" || (action === "skip" && state.cards.length === 1)) return;
+    if (action === "undo") return bringBack();
+    if (action === "skip" && state.cards.length === 1) return;
     dragControls.cancel();
     if (action !== "skip" && !reduceMotion) {
       setPhase("leaving");
@@ -120,7 +155,10 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     } else {
       x.jump(0);
       setPhase(null);
+      setEntering(null);
       setRetry(null);
+      lastSwipe.current = result.status === "saved" && swipe && card && (action === "like" || action === "dislike" || action === "skip")
+        ? { card, direction: action === "like" ? 1 : action === "dislike" ? -1 : 0 } : null;
       if (result.status === "saved" || result.status === "conflict") {
         if (result.state) setState(result.state);
         if (result.status === "conflict") setError("This decision changed in another tab. The queue is up to date.");
@@ -164,7 +202,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             className={covered ? "covered-card" : "drag-card"}
             inert={covered || leaving}
             aria-hidden={covered || leaving ? true : undefined}
-            style={covered ? undefined : { x, rotate }}
+            style={covered ? undefined : { x, rotate, opacity }}
             initial={false}
             animate={covered ? { scale: coveredScale, y: coveredLift } : { scale: 1, y: 0 }}
             transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
