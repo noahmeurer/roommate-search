@@ -86,7 +86,7 @@ p { line-height: 1.6; }
 .undo:hover:not(:disabled) { color: var(--plum); }
 .outline:hover { background: var(--plum-light); }
 .swipe-stage { position: relative; isolation: isolate; }
-.covered-card { position: absolute; z-index: -1; inset: 0 12px -8px; display: flex; clip-path: inset(-42px 0 -8px); }
+.covered-card { position: absolute; z-index: -1; inset: 0; display: flex; clip-path: inset(-42px 0 -8px); }
 .covered-card .application-card { width: 100%; }
 .drag-card { position: relative; touch-action: pan-y; }
 .swipe-tint { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; }

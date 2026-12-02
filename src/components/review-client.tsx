@@ -17,6 +17,10 @@ type ReviewInput = {
   surface: "swipe" | "my_decisions";
 };
 
+const coveredScale = 0.95;
+// Keeps the covered card's top edge in place; 414 matches --application-card-height.
+const coveredLift = -(1 - coveredScale) * 414 / 2;
+
 async function sendReview(input: ReviewInput) {
   const response = await fetch("/api/review", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
@@ -161,6 +165,9 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             inert={covered || leaving}
             aria-hidden={covered || leaving ? true : undefined}
             style={covered ? undefined : { x, rotate }}
+            initial={false}
+            animate={covered ? { scale: coveredScale, y: coveredLift } : { scale: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
             drag={covered || locked ? false : "x"}
             dragControls={covered ? undefined : dragControls}
             dragListener={false}
