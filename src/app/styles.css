@@ -243,12 +243,17 @@ summary::-webkit-details-marker { display: none; }
 .account-menu a, .account-menu button { display: block; width: 100%; padding: 9px 8px; text-align: left; text-decoration: none; border-radius: 7px; }
 .account-menu a:hover, .account-menu button:hover { background: var(--canvas); }
 
-.roster li.roster-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(70px, 1fr) minmax(70px, 1fr); gap: 12px; }
-.roster li.roster-row.editable { grid-template-columns: minmax(0, 1.4fr) minmax(70px, 1fr) minmax(70px, 1fr) 84px; }
-.roster-votes { display: flex; align-items: center; gap: 14px; }
-.roster-votes > span { display: inline-flex; align-items: center; gap: 4px; }
+.roster-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.5ch 3.5ch; align-items: center; gap: 8px; }
+.roster-row.editable { grid-template-columns: minmax(0, 1fr) auto 3.5ch 3.5ch 84px; }
+.roster li.roster-row { display: grid; }
+.roster-head { margin-top: 10px; color: var(--muted); }
+.roster-count { text-align: center; font-variant-numeric: tabular-nums; }
+.roster-head .roster-count { display: grid; place-items: center; }
+@media (min-width: 560px) { .roster-row { gap: 12px; } }
+@media (max-width: 559px) { .roster-role { font-size: .9rem; } }
 .roster-name { overflow-wrap: anywhere; }
 .roster-role { color: var(--muted); }
+.roster ul { margin-top: 0; }
 .roster-actions { display: flex; gap: 4px; justify-self: end; }
 .roster-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink); }
 .roster-icon:hover:not(:disabled) { background: var(--canvas); }
