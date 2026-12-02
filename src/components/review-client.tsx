@@ -60,8 +60,8 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     setState(initial);
   }, [initial]);
   const swipe = view === "swipe";
-  const cards = entering ? [entering, ...state.cards.filter((card) => card.id !== entering.id)] :
-    phase === "advanced" ? state.cards.slice(1) : state.cards;
+  const cards = (entering ? [entering, ...state.cards.filter((card) => card.id !== entering.id)] :
+    phase === "advanced" ? state.cards.slice(1) : state.cards).slice(0, 2);
   const current = cards[0];
   const locked = pending || retry !== null;
 
