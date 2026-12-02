@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
@@ -10,9 +10,9 @@ const roommate = "10000000-0000-4000-8000-000000000003";
 const listing = "10000000-0000-4000-8000-000000000004";
 const mailbox = "10000000-0000-4000-8000-000000000006";
 const ids = { a: "20000000-0000-4000-8000-000000000001", b: "20000000-0000-4000-8000-000000000002", c: "20000000-0000-4000-8000-000000000003" };
-const migration = new URL("../supabase/migrations/20261201154112_roommate_search.sql", import.meta.url);
+const migrations = new URL("../supabase/migrations/", import.meta.url);
 type Card = { id: string; likes?: number; last_event_id: number | null; named_votes?: { name: string; state: string }[] | null };
-type State = { cards: Card[]; undo_event_id: number | null; coverage: { all_reviewed: number; you_reviewed: number; total: number } };
+type State = { cards: Card[]; undo_event_id: number | null; coverage: { others_reviewed: number; you_reviewed: number; total: number } };
 
 async function database() {
   const db = await PGlite.create();
@@ -20,7 +20,9 @@ async function database() {
     create schema auth; create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`);
-  await db.exec(await readFile(migration, "utf8"));
+  for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
+    await db.exec(await readFile(new URL(file, migrations), "utf8"));
+  }
   await db.query(`insert into auth.users values ($1),($2)`, [first, roommate]);
   await db.query(`insert into public.households(id,name) values ($1,'Test WG')`, [home]);
   await db.query(`insert into public.memberships(household_id,user_id,display_name,role) values
@@ -78,12 +80,14 @@ test("dashboard hides named votes until the viewer votes and stops serving a rev
     await addCard(db,ids.a,"2026-11-28T23:30:00Z");
     await actor(db,first);
     await vote(db,ids.a,"like",null);
+    assert.deepEqual((await state(db,"dashboard")).coverage,{total:1,others_reviewed:0,you_reviewed:1});
     await actor(db,roommate);
     const before = await state(db,"dashboard");
     assert.equal(before.cards[0].likes,1);
     assert.equal(before.cards[0].named_votes,null);
-    assert.deepEqual(before.coverage,{total:1,all_reviewed:1,you_reviewed:0});
+    assert.deepEqual(before.coverage,{total:1,others_reviewed:1,you_reviewed:0});
     await vote(db,ids.a,"dislike",null);
+    assert.deepEqual((await state(db,"dashboard")).coverage,{total:1,others_reviewed:1,you_reviewed:1});
     assert.deepEqual((await state(db,"dashboard")).cards[0].named_votes,[
       {name:"First Reviewer",state:"liked"},{name:"Second Reviewer",state:"disliked"},
     ]);

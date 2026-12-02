@@ -169,7 +169,7 @@ summary::-webkit-details-marker { display: none; }
 .legend { display: flex; gap: 15px; font-size: .82rem; color: var(--muted); }
 .legend span { display: flex; gap: 6px; align-items: center; }
 .legend i { width: 9px; height: 9px; border-radius: 3px; }
-.wg-bar, .all-bar { background: var(--plum); }
+.wg-bar, .others-bar { background: var(--plum); }
 .flat-bar { background: #cf775c; }
 .you-bar { background: #719381; }
 .chart-scroll { overflow-x: auto; scrollbar-width: none; }
