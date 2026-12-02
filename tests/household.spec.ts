@@ -182,3 +182,259 @@ test("the deployed intake route requires a credential and exposes only the two i
     expect(tools.map((tool)=>tool.name).sort()).toEqual(["get_unprocessed_emails","save_email_decision"]);
   } finally { await client.close(); }
 });
+
+async function openSwipeDeck(page: Page, names: string[]) {
+  const admin = createClient(supabaseUrl, key, { auth: { persistSession: false } });
+  const email = `swipe-${randomUUID()}@example.com`;
+  const password = randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error) throw error;
+  async function rpc<T>(name: string, args: Record<string, unknown>) {
+    const result = await admin.rpc(name, args);
+    if (result.error) throw result.error;
+    return result.data as T;
+  }
+  await rpc("bootstrap_roommate_search", {
+    p_account: email, p_owner: data.user.id, p_owner_name: "Deck Tester", p_household_name: "Deck Test",
+    p_wg: "test-wg", p_flat: "test-flat", p_wg_date: null, p_flat_date: null,
+  });
+  const settings = await rpc<{ mailbox_id: string; listings: { id: string }[] }>("intake_settings", { p_account: email });
+  const p_mailbox = settings.mailbox_id;
+  const p_run = await rpc<string>("intake_run", { p_mailbox, p_run: null, p_status: "running" });
+  await rpc("intake_register", {
+    p_mailbox, p_cursor: null, p_messages: names.map((name, index) => ({
+      id: name, conversation_key: name, listing_id: settings.listings[0].id,
+      received_at: new Date(Date.UTC(2026, 10, 29 + index)).toISOString(), has_attachment: false, unread: false,
+    })),
+  });
+  for (const name of names) {
+    await rpc("intake_save", {
+      p_mailbox, p_run, p_message: name, p_result: {
+        outcome: "accepted", is_application_email: true, display_name: name, summary: `About ${name}`,
+        body_text: `Original text from ${name}. https://example.com/${name}`,
+      },
+    });
+  }
+  await signIn(page, email, password);
+  await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
+}
+
+function holdReview() {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  return { held, release };
+}
+
+const swipeCases = [
+  { action: "Like", drag: true, reducedMotion: "no-preference" },
+  { action: "Dislike", drag: false, reducedMotion: "no-preference" },
+  { action: "Skip", drag: false, reducedMotion: "no-preference" },
+  { action: "Like", drag: false, reducedMotion: "reduce" },
+] as const;
+
+for (const { action, drag, reducedMotion } of swipeCases) {
+  test(`${action} by ${drag ? "drag" : "button"} reveals the same card before confirmation (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    if (action === "Skip") await page.setViewportSize({ width: 390, height: 844 });
+    await openSwipeDeck(page, ["Ada", "Bea", "Cleo"]);
+    const gate = holdReview();
+    let requests = 0;
+    let started = 0;
+    await page.route("**/api/review", async (route) => {
+      if (++requests === 1) started = performance.now();
+      const response = await route.fetch();
+      await gate.held;
+      await route.fulfill({ response });
+    });
+    const covered = page.locator(".covered-card");
+    await expect(covered).toContainText("Bea");
+    await expect(covered).toHaveAttribute("inert", "");
+    await expect(page.getByRole("heading", { name: "Bea" })).toHaveCount(0);
+    await covered.evaluate((node) => { node.setAttribute("data-tested-card", "true"); });
+    const like = page.getByRole("button", { name: "Like", exact: true });
+    const undo = page.getByRole("button", { name: "Undo last swipe" });
+    try {
+      if (drag) {
+        const bounds = (await page.getByRole("heading", { name: "Ada" }).boundingBox())!;
+        const x = bounds.x + bounds.width / 2;
+        const y = bounds.y + bounds.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 125, y, { steps: 8 });
+        await page.mouse.up();
+      } else {
+        await page.getByRole("button", { name: action, exact: true }).click();
+      }
+      const next = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bea" }) });
+      await expect(next).toBeVisible();
+      const readable = performance.now();
+      expect(requests).toBe(1);
+      console.log(`${action} ${drag ? "drag" : reducedMotion}: readable ${Math.round(readable - started)} ms after the request began`);
+      await expect(next.locator("..")).toHaveAttribute("data-tested-card", "true");
+      await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toBeVisible();
+      await expect(like).toBeDisabled();
+      await expect(undo).toBeDisabled();
+      await next.getByText("Original Message").click();
+      await expect(next.getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
+      await like.dispatchEvent("click");
+      await undo.dispatchEvent("click");
+      const bounds = (await next.getByRole("heading").boundingBox())!;
+      const x = bounds.x + bounds.width / 2;
+      const y = bounds.y + bounds.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 125, y, { steps: 8 });
+      await page.mouse.up();
+      expect(requests).toBe(1);
+      await expect(next.locator("..")).toHaveCSS("transform", "none");
+    } finally {
+      gate.release();
+    }
+    await expect(like).toBeEnabled();
+    console.log(`${action} ${drag ? "drag" : reducedMotion}: next vote enabled ${Math.round(performance.now() - started)} ms after the request began`);
+    await expect(page.getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
+    await undo.click();
+    await expect(page.getByRole("heading", { name: "Ada" })).toBeVisible();
+    expect(requests).toBe(2);
+  });
+}
+
+test("a lone skip keeps the card visible and voting waits for confirmed empty", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSwipeDeck(page, ["Ada"]);
+  let gate = holdReview();
+  await page.route("**/api/review", async (route) => {
+    const response = await route.fetch();
+    await gate.held;
+    await route.fulfill({ response });
+  });
+  const like = page.getByRole("button", { name: "Like", exact: true });
+  try {
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(like).toBeDisabled();
+    await expect(page.getByRole("heading", { name: "Ada" })).toBeVisible();
+  } finally {
+    gate.release();
+  }
+  await expect(like).toBeEnabled();
+  gate = holdReview();
+  try {
+    await like.click();
+    await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toHaveCount(0);
+  } finally {
+    gate.release();
+  }
+  await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toBeVisible();
+});
+
+test("a stale vote reconciles with the queue and a rejected vote rolls back", async ({ page }) => {
+  await openSwipeDeck(page, ["Ada", "Bea", "Cleo"]);
+  let requestCount = 0;
+  await page.route("**/api/review", async (route) => {
+    if (++requestCount === 1) {
+      await route.fulfill({ status: 400, json: { status: "failed" } });
+      return;
+    }
+    const input = route.request().postDataJSON();
+    const other = await route.fetch({ postData: { ...input, action: "skip", operation: randomUUID() } });
+    expect((await other.json()).status).toBe("saved");
+    const next = (await other.json()).state.cards[0];
+    await route.fetch({ postData: { ...input, applicant: next.id, expected: next.last_event_id, operation: randomUUID() } });
+    await route.fulfill({ response: await route.fetch() });
+  });
+  const like = page.getByRole("button", { name: "Like", exact: true });
+  await like.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn’t save" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ada" })).toBeVisible();
+  await like.click();
+  await expect(page.getByRole("alert").filter({ hasText: "changed in another tab" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cleo" })).toBeVisible();
+  await expect(like).toBeEnabled();
+  expect(requestCount).toBe(2);
+});
+
+test("lost responses keep voting locked and retry uses the committed operation", async ({ page }) => {
+  await openSwipeDeck(page, ["Ada", "Bea"]);
+  const operations: string[] = [];
+  await page.route("**/api/review", async (route) => {
+    operations.push(route.request().postDataJSON().operation);
+    const response = await route.fetch();
+    if (operations.length <= 2) await route.abort("failed");
+    else await route.fulfill({ response });
+  });
+  const undo = page.getByRole("button", { name: "Undo last swipe" });
+  const like = page.getByRole("button", { name: "Like", exact: true });
+  await like.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn’t confirm" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bea" })).toBeVisible();
+  await expect(like).toBeDisabled();
+  await expect(undo).toBeDisabled();
+  await page.getByRole("button", { name: "Retry Save" }).click();
+  await expect(like).toBeEnabled();
+  expect(operations).toEqual([operations[0], operations[0], operations[0]]);
+  await undo.click();
+  await expect(page.getByRole("heading", { name: "Ada" })).toBeVisible();
+});
+
+test("a saved vote without queue state reloads the swipe page", async ({ page }) => {
+  await openSwipeDeck(page, ["Ada"]);
+  await page.route("**/api/review", async (route) => {
+    const response = await route.fetch();
+    expect((await response.json()).status).toBe("saved");
+    await route.fulfill({ json: { status: "saved", state: null } });
+  });
+  const reloaded = page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame());
+  await page.getByRole("button", { name: "Like", exact: true }).click();
+  await reloaded;
+  await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toBeVisible();
+});
+
+test("an unauthorized vote opens sign-in", async ({ page }) => {
+  await openSwipeDeck(page, ["Ada", "Bea"]);
+  await page.route("**/api/review", (route) => route.fulfill({ status: 401, json: { status: "unauthorized" } }));
+  await page.getByRole("button", { name: "Like", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Sign In" })).toBeVisible();
+});
+
+test("a fast confirmation preserves the running swipe exit", async ({ page }) => {
+  await openSwipeDeck(page, ["Ada", "Bea"]);
+  const response = page.waitForResponse("**/api/review");
+  const like = page.getByRole("button", { name: "Like", exact: true });
+  await like.click();
+  expect((await response).ok()).toBe(true);
+  await expect(page.locator(".drag-card[inert]")).toContainText("Ada", { timeout: 150 });
+  await expect(like).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Bea" })).toBeVisible();
+  await expect(like).toBeEnabled();
+});
+
+for (const status of [200, 401]) {
+  test(`a late review response (${status}) leaves the destination page in place`, async ({ page }) => {
+    await openSwipeDeck(page, ["Ada", "Bea"]);
+    const gate = holdReview();
+    const sent = page.waitForRequest("**/api/review");
+    await page.route("**/api/review", async (route) => {
+      await gate.held;
+      await route.fulfill({
+        status, json: status === 200 ? { status: "saved", state: null } : { status: "unauthorized" },
+      });
+    });
+    try {
+      await page.getByRole("button", { name: "Like", exact: true }).click();
+      await sent;
+      await page.getByRole("link", { name: "Dashboard" }).click();
+      await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+      const lateNavigation = page.waitForEvent("framenavigated", {
+        predicate: (frame) => frame === page.mainFrame(), timeout: 500,
+      });
+      const delivered = page.waitForResponse("**/api/review");
+      gate.release();
+      expect((await delivered).status()).toBe(status);
+      await expect(lateNavigation).rejects.toThrow(/Timeout/);
+      await expect(page).toHaveURL(/\/dashboard$/);
+    } finally {
+      gate.release();
+    }
+  });
+}
