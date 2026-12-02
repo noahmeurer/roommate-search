@@ -161,7 +161,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await expect(dialog.getByText("Here is my presentation.")).toBeVisible();
   await expect(dialog.getByText("Attachment included")).toBeVisible();
   await expect(dialog.getByRole("link",{name:"https://example.com/portfolio"})).toHaveAttribute("href","https://example.com/portfolio");
-  await expect(dialog.getByRole("button",{name:"Close original messages"})).toBeFocused();
+  await expect(dialog).toBeFocused();
   expect(await card.evaluate((element) => element.getBoundingClientRect().height)).toBe(originalHeight);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
@@ -320,9 +320,12 @@ test("card highlights follow hover, dialog state, and keyboard focus", async ({ 
   await card.locator(".profile-summary").click();
   const dialog = page.getByRole("dialog", { name: "Bea" });
   const close = dialog.getByRole("button", { name: "Close original messages" });
-  await expect(close).toBeFocused();
+  await expect(dialog).toBeFocused();
+  await expect.poll(() => highlightWidth(close)).toBe("0px");
+  await close.hover();
   await expect.poll(() => highlightWidth(close)).toBe("2px");
   await page.mouse.move(1, 1);
+  await expect.poll(() => highlightWidth(close)).toBe("0px");
   await expect.poll(() => highlightWidth(card)).toBe("2px");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -332,6 +335,9 @@ test("card highlights follow hover, dialog state, and keyboard focus", async ({ 
   await trigger.focus();
   await trigger.press("Enter");
   await expect.poll(() => highlightWidth(other)).toBe("0px");
+  await expect(dialog).toBeFocused();
+  await expect.poll(() => highlightWidth(close)).toBe("0px");
+  await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
   await expect.poll(() => highlightWidth(close)).toBe("2px");
   await page.keyboard.press("Tab");
@@ -385,8 +391,7 @@ test("touch highlights the selected decision card only while its dialog is open"
     await expect.poll(() => highlightWidth(card)).toBe("2px");
     await expect.poll(() => highlightWidth(other)).toBe("0px");
     const close = page.getByRole("dialog").getByRole("button", { name: "Close original messages" });
-    await expect(close).toBeFocused();
-    await expect.poll(() => highlightWidth(close)).toBe("2px");
+    await expect.poll(() => highlightWidth(close)).toBe("0px");
     await close.tap();
     await expect.poll(() => highlightWidth(card)).toBe("0px");
   } finally {
