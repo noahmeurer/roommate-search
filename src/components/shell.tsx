@@ -14,7 +14,7 @@ export function Shell({ member, current, children }: {
   const nav = [
     ["swipe", "Swipe"], ["my-decisions", "My Decisions"], ["dashboard", "Dashboard"],
   ];
-  return <>
+  return <div className="app-shell">
     <header className="header">
       <div className="nav-inner">
         <Link href="/swipe" className="brand-link"><Brand /></Link>
@@ -23,6 +23,8 @@ export function Shell({ member, current, children }: {
         <AccountMenu member={member} />
       </div>
     </header>
-    <main className="content">{children}</main>
-  </>;
+    <main className="page-scroll">
+      <div className={`content${current === "swipe" ? " swipe-content" : ""}`}>{children}</div>
+    </main>
+  </div>;
 }

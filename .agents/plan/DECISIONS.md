@@ -44,6 +44,10 @@ Each roommate starts with the oldest qualifying applications first. A skipped ca
 
 **My Decisions** places a sliding **Liked / Disliked** toggle above a single collection of cards. The selected setting shows only its matching cards, newest decision first. Tapping a card on Swipe, My Decisions, or the expanded Dashboard ranking opens its original messages in the same centered, scrollable dialog. It fits desktop and phone screens and closes with the close button, Escape, or a click outside it. A roommate can change a vote from the card or return it to the queue. Every change updates the shared counts.
 
+## Navigation and Scrolling
+
+Keep the shared header visible while signed-in page content scrolls. On phones, align the brand and account button in the first row and center the three tabs in the second row. Place both rows below the iPhone status area. Fit the Swipe card and its actions on a typical portrait phone, with scrolling available on short screens or with larger text.
+
 ## Dashboard
 
 One daily application volume chart shows WGZimmer and Flatfox series. It counts the earliest qualifying email for each application. Use Europe/Zurich local dates for the card and daily volume chart. A second chart has two groups, **Reviewed** and **Unreviewed**, with side-by-side bars for **All** and **You** in distinct colors. Under **All**, Reviewed means at least one active roommate has a current Like or Dislike, and Unreviewed means nobody in the household has one. Under **You**, use the viewer's vote only. A Skip remains unreviewed. Each series adds up to the number of applicants.
