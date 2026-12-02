@@ -232,6 +232,34 @@ async function openSwipeDeck(page: Page, names: string[], summaries: Record<stri
   await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
 }
 
+for (const { key, action, direction } of [
+  { key: "ArrowLeft", action: "dislike", direction: -1 },
+  { key: "ArrowRight", action: "like", direction: 1 },
+]) {
+  test(`${key} saves ${action} and animates the card in that direction`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openSwipeDeck(page, ["Ada", "Bea"]);
+    const requests: string[] = [];
+    await page.route("**/api/review", async (route) => {
+      requests.push(route.request().postDataJSON().action);
+      await route.continue();
+    });
+    await page.getByRole("button", { name: "Open original messages for Ada" }).click();
+    await page.keyboard.press(key);
+    expect(requests).toEqual([]);
+    await page.getByRole("button", { name: "Close original messages" }).click();
+    await page.keyboard.press("ArrowUp");
+    expect(requests).toEqual([]);
+    const card = page.locator(".drag-card");
+    await page.keyboard.press(key);
+    await expect.poll(async () => (await card.evaluate((element) => {
+      return new DOMMatrix(getComputedStyle(element).transform).m41;
+    })) * direction > 20).toBe(true);
+    await expect(page.getByRole("heading", { name: "Bea" })).toBeVisible();
+    expect(requests).toEqual([action]);
+  });
+}
+
 for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
   test(`cards keep their height and long summaries scroll at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
