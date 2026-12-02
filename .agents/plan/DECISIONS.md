@@ -46,7 +46,7 @@ Each roommate starts with the oldest qualifying applications first. A skipped ca
 
 ## Navigation and Scrolling
 
-Keep the shared header visible while signed-in page content scrolls. On phones, align the brand and account button in the first row and center the three tabs in the second row. Place both rows below the iPhone status area. Fit the Swipe card and its actions on a typical portrait phone, with scrolling available on short screens or with larger text.
+Keep the shared header visible while signed-in page content scrolls. On phones, align the brand and account button in the first row and center the three tabs in the second row. Fit the Swipe card and its actions on a typical portrait phone, with scrolling available on short screens or with larger text.
 
 ## Dashboard
 
