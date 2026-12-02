@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOut } from "@/app/actions";
+import { AccountMenu } from "@/components/account-menu";
 import type { Membership } from "@/lib/types";
 
 export function Brand() {
@@ -13,7 +13,6 @@ export function Shell({ member, current, children }: {
 }) {
   const nav = [
     ["swipe", "Swipe"], ["my-decisions", "My Decisions"], ["dashboard", "Dashboard"],
-    ...(member.role === "organizer" ? [["organizer", "Organizer"]] : []),
   ];
   return <>
     <header className="header">
@@ -21,9 +20,7 @@ export function Shell({ member, current, children }: {
         <Link href="/swipe" className="brand-link"><Brand /></Link>
         <nav aria-label="Main navigation">{nav.map(([path, label]) =>
           <Link key={path} href={"/" + path} aria-current={current === path ? "page" : undefined}>{label}</Link>)}</nav>
-        <form action={signOut} className="signout">
-          <span>{member.display_name}</span><button className="text-button" type="submit">Sign Out</button>
-        </form>
+        <AccountMenu member={member} />
       </div>
     </header>
     <main className="content">{children}</main>

@@ -49,7 +49,8 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   const organizer = await browser.newPage();
   const invited = await browser.newPage();
   await signIn(organizer,owner,ownerPassword);
-  await organizer.getByRole("link",{name:"Organizer"}).click();
+  await organizer.getByRole("button",{name:"Account"}).click();
+  await organizer.getByRole("link",{name:"Manage Household"}).click();
   const invite = organizer.locator("form").filter({has:organizer.getByRole("button",{name:"Generate Invitation"})});
   await invite.getByLabel("Display Name").fill("Test Roommate");
   await invite.getByLabel("Email").fill(email);
@@ -59,6 +60,7 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await setPassword(invited,await invitation.inputValue(),firstPassword);
   await signIn(invited,email,firstPassword);
   await expect(invited.getByRole("heading",{name:"Swipe"})).toBeVisible();
+  await invited.getByRole("button",{name:"Account"}).click();
   await invited.getByRole("button",{name:"Sign Out"}).click();
 
   const recover = organizer.locator("form").filter({has:organizer.getByRole("button",{name:"Generate Recovery Link"})});
@@ -73,8 +75,18 @@ test("real Auth invite and recovery set working passwords, and revocation invali
   await expect(invited.getByRole("heading",{name:"Swipe"})).toBeVisible();
 
   await organizer.reload();
-  await organizer.getByRole("button",{name:"Revoke Access"}).click();
-  await expect(organizer.getByText("Access Revoked")).toBeVisible();
+  await organizer.getByRole("button",{name:"Edit Test Roommate"}).click();
+  await organizer.getByLabel("Display Name").last().fill("Renamed Roommate");
+  await organizer.getByRole("button",{name:"Save",exact:true}).click();
+  await expect(organizer.getByText("Renamed Roommate")).toBeVisible();
+  await organizer.getByRole("button",{name:"Remove Renamed Roommate"}).click();
+  await expect(organizer.getByRole("button",{name:"Cancel"})).toBeFocused();
+  await organizer.getByRole("button",{name:"Cancel"}).click();
+  await invited.goto("/dashboard");
+  await expect(invited.getByRole("heading",{name:"Dashboard"})).toBeVisible();
+  await organizer.getByRole("button",{name:"Remove Renamed Roommate"}).click();
+  await organizer.getByRole("button",{name:"Remove Member"}).click();
+  await expect(organizer.getByText("Renamed Roommate")).toHaveCount(0);
   await invited.goto("/dashboard");
   await expect(invited.getByRole("heading",{name:"Sign In"})).toBeVisible();
 });

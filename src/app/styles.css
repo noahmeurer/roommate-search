@@ -168,3 +168,23 @@ summary::-webkit-details-marker { display: none; }
   .swipe-actions { gap: 7px; }
   .swipe-head { margin-bottom: 40px; }
 }
+
+.account { position: relative; justify-self: end; }
+.account-button { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--paper); color: var(--ink); }
+.account-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: min(260px, calc(100vw - 34px)); padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 32px #21182320; }
+.account-menu p { padding: 6px 8px 10px; overflow-wrap: anywhere; font-weight: 650; }
+.account-menu a, .account-menu button { display: block; width: 100%; padding: 9px 8px; text-align: left; text-decoration: none; border-radius: 7px; }
+.account-menu a:hover, .account-menu button:hover { background: var(--canvas); }
+
+.roster li.roster-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(85px, 1fr) auto; gap: 12px; }
+.roster-name { overflow-wrap: anywhere; }
+.roster-role { color: var(--muted); }
+.roster-actions { display: flex; gap: 4px; }
+.roster-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink); }
+.roster-icon:hover:not(:disabled) { background: var(--canvas); }
+.member-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: 16px; color: var(--ink); box-shadow: 0 18px 60px #21182333; }
+.member-dialog::backdrop { background: #19171799; }
+.member-dialog h2 { margin-bottom: 20px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.dialog-actions .outline { padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; background: white; }
+.destructive { padding: 10px 14px; border: 0; border-radius: 9px; background: #a33333; color: white; font-weight: 680; }
