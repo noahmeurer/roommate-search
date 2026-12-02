@@ -98,6 +98,32 @@ test("dashboard hides named votes until the viewer votes and stops serving a rev
   } finally { await db.close(); }
 });
 
+test("household members list shows each member's current like and dislike counts to active members only", async () => {
+  const db = await database();
+  try {
+    await addCard(db,ids.a,"2026-11-28T10:00:00Z");
+    await addCard(db,ids.b,"2026-11-28T11:00:00Z");
+    await actor(db,first);
+    await vote(db,ids.a,"like",null);
+    await vote(db,ids.b,"skip",null);
+    await actor(db,roommate);
+    await vote(db,ids.a,"dislike",null);
+    const { rows } = await db.query<{ result: { display_name: string; role: string; likes: number; dislikes: number }[] }>(
+      "select public.household_members($1) result",[home]);
+    assert.deepEqual(rows[0].result.map(({display_name,role,likes,dislikes}) => ({display_name,role,likes,dislikes})),[
+      {display_name:"First Reviewer",role:"organizer",likes:1,dislikes:0},
+      {display_name:"Second Reviewer",role:"roommate",likes:0,dislikes:1},
+    ]);
+    await db.exec("reset role");
+    await db.query("update public.memberships set active=false where user_id=$1",[roommate]);
+    await actor(db,roommate);
+    await assert.rejects(() => db.query("select public.household_members($1)",[home]),{code:"42501"});
+    await actor(db,first);
+    const after = await db.query<{ result: unknown[] }>("select public.household_members($1) result",[home]);
+    assert.equal(after.rows[0].result.length,1);
+  } finally { await db.close(); }
+});
+
 test("intake ignores the generic message, imports a later introduction once, and preserves attachment metadata", async () => {
   const db = await database();
   try {

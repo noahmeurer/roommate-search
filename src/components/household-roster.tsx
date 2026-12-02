@@ -1,24 +1,28 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Heart, Pencil, Trash2, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateMember } from "@/app/actions";
 
-type Person = { id: string; display_name: string; role: string };
+type Person = { id: string; display_name: string; role: string; likes: number; dislikes: number };
 
-export function HouseholdRoster({ members }: { members: Person[] }) {
+export function HouseholdRoster({ members, editable = false }: { members: Person[]; editable?: boolean }) {
   const [selection, setSelection] = useState<{ person: Person; operation: "rename" | "remove" } | null>(null);
   return <>
-    <ul>{members.map((person) => <li className="roster-row" key={person.id}>
+    <ul>{members.map((person) => <li className={editable ? "roster-row editable" : "roster-row"} key={person.id}>
       <span className="roster-name">{person.display_name}</span>
       <span className="roster-role">{person.role === "organizer" ? "Organizer" : "Roommate"}</span>
-      <span className="roster-actions">
+      <span className="roster-votes">
+        <span aria-label={`${person.likes} likes`}><Heart size={17} /> {person.likes}</span>
+        <span aria-label={`${person.dislikes} dislikes`}><X size={17} /> {person.dislikes}</span>
+      </span>
+      {editable && <span className="roster-actions">
         <button className="roster-icon" aria-label={`Edit ${person.display_name}`} onClick={() => setSelection({ person, operation: "rename" })}><Pencil size={18} /></button>
         <button className="roster-icon" aria-label={`Remove ${person.display_name}`} disabled={person.role === "organizer"} onClick={() => setSelection({ person, operation: "remove" })}><Trash2 size={18} /></button>
-      </span>
+      </span>}
     </li>)}</ul>
-    {selection && <MemberDialog key={selection.person.id + selection.operation} {...selection} close={() => setSelection(null)} />}
+    {editable && selection && <MemberDialog key={selection.person.id + selection.operation} {...selection} close={() => setSelection(null)} />}
   </>;
 }
 
