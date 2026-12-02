@@ -127,7 +127,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   const card = page.getByRole("article");
   await expect(card.getByRole("heading",{name:"Sample Applicant"})).toBeVisible();
   await expect(card.locator(".received")).toHaveText("Dec 1");
-  await card.getByRole("button",{name:/Open original messages/}).click();
+  await card.getByRole("button",{name:/Open original messages/}).click({ position: { x: 15, y: 15 } });
   await expect(page.getByRole("dialog").getByText("Here is my presentation.")).toBeVisible();
   await expect(page.getByRole("dialog").getByText("Attachment included")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -142,7 +142,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await expect(card.getByRole("heading",{name:"Sample Applicant"})).toBeVisible();
   const original = card.getByRole("button",{name:/Open original messages/});
   const originalHeight = await card.evaluate((element) => element.getBoundingClientRect().height);
-  await original.click();
+  await original.click({ position: { x: 15, y: 15 } });
   const dialog = page.getByRole("dialog",{name:"Sample Applicant"});
   const content = dialog.locator(".message-dialog-content");
   expect(await content.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
@@ -158,15 +158,15 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(original).toBeFocused();
-  await original.click();
+  await original.click({ position: { x: 15, y: 15 } });
   await page.mouse.click(1,1);
   await expect(dialog).not.toBeVisible();
-  await original.click();
+  await original.click({ position: { x: 15, y: 15 } });
   await dialog.getByRole("button",{name:"Close original messages"}).click();
   await expect(original).toBeFocused();
   await card.getByRole("button",{name:"Dislike"}).click();
   await page.getByRole("link",{name:"Disliked",exact:true}).click();
-  await card.getByRole("button",{name:/Open original messages/}).click();
+  await card.getByRole("button",{name:/Open original messages/}).click({ position: { x: 15, y: 15 } });
   await expect(page.getByRole("dialog",{name:"Sample Applicant"}).getByText("Here is my presentation.")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("link",{name:"Dashboard"}).click();
@@ -176,7 +176,7 @@ test(`an intake write and original messages work at ${viewport.width}px`, async 
   await expect(page.locator('[aria-label="Reviewed by You: 1"]')).toBeVisible();
   await expect(page.locator('[aria-label="1 dislikes"]')).toBeVisible();
   await page.locator(".candidate > summary").click();
-  await page.locator(".rank-card").getByRole("button",{name:/Open original messages/}).click();
+  await page.locator(".rank-card").getByRole("button",{name:/Open original messages/}).click({ position: { x: 15, y: 15 } });
   await expect(page.getByRole("dialog").getByText("Here is my presentation.")).toBeVisible();
 });
 }
@@ -196,7 +196,7 @@ test("the deployed intake route requires a credential and exposes only the two i
   } finally { await client.close(); }
 });
 
-async function openSwipeDeck(page: Page, names: string[]) {
+async function openSwipeDeck(page: Page, names: string[], summaries: Record<string, string> = {}) {
   const admin = createClient(supabaseUrl, key, { auth: { persistSession: false } });
   const email = `swipe-${randomUUID()}@example.com`;
   const password = randomUUID();
@@ -223,13 +223,37 @@ async function openSwipeDeck(page: Page, names: string[]) {
   for (const name of names) {
     await rpc("intake_save", {
       p_mailbox, p_run, p_message: name, p_result: {
-        outcome: "accepted", is_application_email: true, display_name: name, summary: `About ${name}`,
+        outcome: "accepted", is_application_email: true, display_name: name, summary: summaries[name] ?? `About ${name}`,
         body_text: `Original text from ${name}. https://example.com/${name}`,
       },
     });
   }
   await signIn(page, email, password);
   await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
+}
+
+for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  test(`cards keep their height and long summaries scroll at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openSwipeDeck(page, ["Ada", "Bea"], { Bea: "A long summary with more detail. ".repeat(80) });
+    await page.getByRole("button", { name: "Like", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Bea" })).toBeVisible();
+    await page.getByRole("button", { name: "Like", exact: true }).click();
+    await page.getByRole("link", { name: "My Decisions", exact: true }).click();
+    const cards = page.locator(".card-grid .application-card");
+    await expect(cards).toHaveCount(2);
+    const first = await cards.nth(0).boundingBox();
+    const second = await cards.nth(1).boundingBox();
+    expect(first!.height).toBe(second!.height);
+    const summary = cards.filter({ has: page.getByRole("heading", { name: "Bea" }) }).locator(".profile-summary");
+    expect(await summary.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+    await summary.hover();
+    await page.mouse.wheel(0, 100);
+    await expect.poll(() => summary.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await summary.click();
+    await expect(page.getByRole("dialog", { name: "Bea" })).toBeVisible();
+  });
 }
 
 function holdReview() {
@@ -287,7 +311,7 @@ for (const { action, drag, reducedMotion } of swipeCases) {
       await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toHaveCount(0);
       await expect(like).toBeDisabled();
       await expect(undo).toBeDisabled();
-      await next.getByRole("button", { name: /Open original messages/ }).click();
+      await next.getByRole("button", { name: /Open original messages/ }).click({ position: { x: 15, y: 15 } });
       await expect(page.getByRole("dialog").getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
       await page.keyboard.press("Escape");
       await like.dispatchEvent("click");
@@ -306,7 +330,7 @@ for (const { action, drag, reducedMotion } of swipeCases) {
     }
     await expect(like).toBeEnabled();
     console.log(`${action} ${drag ? "drag" : reducedMotion}: next vote enabled ${Math.round(performance.now() - started)} ms after the request began`);
-    await page.getByRole("button", { name: /Open original messages for Bea/ }).click();
+    await page.getByRole("button", { name: /Open original messages for Bea/ }).click({ position: { x: 15, y: 15 } });
     await expect(page.getByRole("dialog").getByRole("link", { name: "https://example.com/Bea" })).toBeVisible();
     await page.keyboard.press("Escape");
     await undo.click();

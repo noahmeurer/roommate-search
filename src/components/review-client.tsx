@@ -153,7 +153,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             dragElastic={1}
             onPointerDown={(event) => {
               if (covered || !event.isPrimary || event.button !== 0 || inFlight.current || locked ||
-                ((event.target as HTMLElement).closest("a, button, summary, details[open]") && !(event.target as HTMLElement).closest(".card-open"))) return;
+                ((event.target as HTMLElement).closest("a, button, summary, details[open], .profile-summary") && !(event.target as HTMLElement).closest(".card-open"))) return;
               dragControls.start(event);
             }}
             onDragEnd={(_, info) => {
