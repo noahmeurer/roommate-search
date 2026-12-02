@@ -73,6 +73,7 @@ p { line-height: 1.6; }
 .card-actions { position: relative; }
 .source-mark { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border: 4px solid white; border-radius: 50%; font-size: 1.12rem; letter-spacing: -.075em; line-height: 1; box-shadow: 0 5px 10px #21182321; }
 .application-card > .source-mark { position: absolute; left: 50%; top: -27px; transform: translateX(-50%); }
+.drag-card .application-card > .source-mark { z-index: 1; }
 .source-mark { background: white; }
 .source-mark img { width: 32px; height: 32px; object-fit: contain; }
 .source-wgzimmer img { transform: scale(1.3); }
