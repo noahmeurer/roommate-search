@@ -143,16 +143,16 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  const undo = <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
+    disabled={!state.undo_event_id || locked} onClick={() => perform("undo")}><RotateCcw size={17} /> <span>Undo</span></button>;
+
   if (swipe) return <section className="swipe-wrap">
-    <div className="swipe-head">
-      <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
-        disabled={!state.undo_event_id || locked} onClick={() => perform("undo")}><RotateCcw size={19} /> <span>Undo</span></button>
-      <h1>Swipe</h1>
-    </div>
+    <h1 className="screen-reader-only">Swipe</h1>
     {error && <p role="alert" className="form-error">{error}</p>}
     {retry && <button className="outline" disabled={pending} onClick={() => perform(retry.action, undefined, retry)}>Retry Save</button>}
     {current ? <>
       <div className="swipe-stage">
+        {undo}
         {cards.map((card, index) => {
           const covered = index !== 0;
           const leaving = !covered && phase === "leaving";
@@ -189,7 +189,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       </div>
       <SwipeActions disabled={locked} onDecision={(action) => void perform(action, current)} />
     </> : !locked &&
-      <div className="empty"><h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
+      <div className="empty">{undo}<h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
   </section>;
 
   const liked = view === "liked";

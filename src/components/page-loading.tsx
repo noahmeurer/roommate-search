@@ -8,14 +8,13 @@ export function PageLoading({ page }: { page: keyof typeof titles }) {
   return <div className={page === "swipe" ? "loading-swipe-page" : undefined}>
     <span role="status" className="screen-reader-only">Loading {titles[page]}</span>
     {page === "swipe" ? <section className="swipe-wrap">
-      <div className="swipe-head"><h1>Swipe</h1></div>
-      <div className="loading-panel loading-card" aria-hidden="true" />
+      <div className="swipe-stage"><div className="loading-panel loading-card" aria-hidden="true" /></div>
       <SwipeActions disabled />
     </section> : page === "decisions" ? <>
       <DecisionsHeading />
       <DecisionsPlaceholders />
     </> : <>
-      <h1 className="loading-heading">{titles[page]}</h1>
+      <h1 className={page === "dashboard" ? "screen-reader-only" : "loading-heading"}>{titles[page]}</h1>
       {page === "dashboard" ? <>
         <div className="panel-grid charts" aria-hidden="true">
           <div className="loading-panel loading-volume" />
