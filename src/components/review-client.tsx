@@ -127,6 +127,21 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     setPending(false);
   }
 
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!swipe || !current || locked || event.defaultPrevented || event.repeat ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        (event.key !== "ArrowLeft" && event.key !== "ArrowRight") ||
+        document.querySelector("dialog[open]") ||
+        (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || event.target.closest("input, textarea, select, [role='textbox']")))) return;
+      event.preventDefault();
+      void perform(event.key === "ArrowLeft" ? "dislike" : "like", current);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   if (swipe) return <section className="swipe-wrap">
     <div className="swipe-head">
       <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
