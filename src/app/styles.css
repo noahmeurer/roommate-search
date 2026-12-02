@@ -49,7 +49,7 @@ p { line-height: 1.6; }
 .brand-icon { width: 24px; height: 27px; display: grid; grid-template-columns: repeat(2, 1fr); padding: 4px; gap: 2px; border: 1.5px solid var(--ink); border-radius: 10px 10px 6px 6px; transform: rotate(-8deg); }
 .brand-icon i { background: var(--ink); border-radius: 1px; }
 .header nav { display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 40px; }
-.header nav a { position: relative; white-space: nowrap; padding: .52rem .83rem; color: var(--muted); border-radius: 40px; font-size: .84rem; font-weight: 650; }
+.header nav a { position: relative; white-space: nowrap; padding: .48rem .9rem; color: var(--muted); border-radius: 40px; font-family: Georgia, serif; font-size: 1.02rem; font-weight: 500; letter-spacing: -.04em; }
 .header nav a[aria-current] { background: var(--ink); color: white; }
 .header nav a:not([aria-current]):hover, .segmented a:not([aria-current]):hover { background: var(--canvas); color: var(--ink); }
 .navigation-indicator { position: absolute; inset: auto .8rem .25rem; height: 2px; border-radius: 2px; background: currentColor; visibility: hidden; pointer-events: none; }
