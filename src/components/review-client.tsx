@@ -174,14 +174,16 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             dragMomentum={false}
             dragElastic={1}
             onPointerDown={(event) => {
+              const target = event.target as HTMLElement;
               if (covered || !event.isPrimary || event.button !== 0 || inFlight.current || locked ||
-                ((event.target as HTMLElement).closest("a, button, summary, details[open], .profile-summary") && !(event.target as HTMLElement).closest(".card-open"))) return;
+                target.closest("dialog") || document.querySelector("dialog[open]") ||
+                (target.closest("a, button, summary, details[open], .profile-summary") && !target.closest(".card-open"))) return;
               dragControls.start(event);
             }}
             onDragEnd={(_, info) => {
               if (covered || inFlight.current || locked) return;
               const { x: dx, y: dy } = info.offset;
-              if (Math.abs(dx) >= 70 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              if (!document.querySelector("dialog[open]") && Math.abs(dx) >= 70 && Math.abs(dx) > Math.abs(dy) * 1.2) {
                 void perform(dx > 0 ? "like" : "dislike", card);
               } else {
                 animate(x, 0, { type: "spring", stiffness: 500, damping: 40, velocity: info.velocity.x });
