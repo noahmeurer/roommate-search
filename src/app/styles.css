@@ -69,6 +69,11 @@ p { line-height: 1.6; }
 .swipe-tint { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; }
 .application-card { position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--border); border-radius: 24px; padding: 60px 29px 24px; box-shadow: 0 8px 28px #21182309; min-width: 0; height: 414px; }
 .card-open { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; }
+.card-open[data-pointer-return]:focus-visible { outline: none; }
+.drag-card > .application-card, .application-card:has(> .message-dialog[open]) { outline: 2px solid var(--plum); outline-offset: 4px; }
+@media (hover: hover) {
+  body:not(:has(.message-dialog[open])) :is(.card-grid, .rank-card) .application-card:is(:hover, [data-hover-return]) { outline: 2px solid var(--plum); outline-offset: 4px; }
+}
 .application-card > :not(.card-open):not(.message-dialog):not(.card-actions):not(.profile-summary) { pointer-events: none; }
 .card-actions { position: relative; }
 .source-mark { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border: 4px solid white; border-radius: 50%; font-size: 1.12rem; letter-spacing: -.075em; line-height: 1; box-shadow: 0 5px 10px #21182321; }
@@ -97,6 +102,7 @@ summary::-webkit-details-marker { display: none; }
 .message-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
 .message-dialog-heading h2 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(1.55rem, 4vw, 2.1rem); letter-spacing: -.05em; overflow-wrap: anywhere; }
 .message-dialog-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--canvas); color: var(--ink); }
+.message-dialog-close:focus { outline: 2px solid var(--plum); outline-offset: 4px; }
 .message-dialog-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .message-dialog-content .message { padding: 16px 20px; }
 .message { padding: 13px; border-top: 1px solid var(--border); }

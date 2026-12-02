@@ -1,7 +1,7 @@
 "use client";
 
 import { Paperclip, X } from "lucide-react";
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { Card, Source } from "@/lib/types";
 
 export const sourceLabels = { flatfox: "Flatfox", wgzimmer: "WGZimmer" };
@@ -22,10 +22,17 @@ function MessageText({ text }: { text: string }) {
   })}</p>;
 }
 
-function OriginalMessages({ card, dialogRef, triggerRef }: { card: Card; dialogRef: React.RefObject<HTMLDialogElement | null>; triggerRef: React.RefObject<HTMLButtonElement | null> }) {
+function OriginalMessages({ card, dialogRef, triggerRef, openedByPointer, restoreHover }: { card: Card; dialogRef: React.RefObject<HTMLDialogElement | null>; triggerRef: React.RefObject<HTMLButtonElement | null>; openedByPointer: React.RefObject<boolean>; restoreHover: () => void }) {
   const titleId = useId();
   return <dialog ref={dialogRef} className="message-dialog" aria-labelledby={titleId}
-    onClose={() => triggerRef.current?.focus()}
+    onClose={() => {
+      restoreHover();
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      if (openedByPointer.current) trigger.setAttribute("data-pointer-return", "");
+      else trigger.removeAttribute("data-pointer-return");
+      trigger.focus({ preventScroll: true });
+    }}
     onClick={(event) => {
       if (event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
@@ -46,21 +53,65 @@ function OriginalMessages({ card, dialogRef, triggerRef }: { card: Card; dialogR
 }
 
 export function ApplicationCard({ card, children }: { card: Card; children?: React.ReactNode }) {
+  const cardRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pointer = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  return <article className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}
-    onPointerDownCapture={(event) => { pointer.current = { x: event.clientX, y: event.clientY, moved: false }; }}
+  const openedByPointer = useRef(false);
+  const pointerPosition = useRef<{ x: number; y: number } | null>(null);
+  const stopTracking = useRef<() => void>(() => {});
+  useEffect(() => () => stopTracking.current(), []);
+
+  function trackPointer() {
+    stopTracking.current();
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") pointerPosition.current = { x: event.clientX, y: event.clientY };
+    };
+    window.addEventListener("pointermove", move);
+    stopTracking.current = () => window.removeEventListener("pointermove", move);
+  }
+
+  function restoreHover() {
+    stopTracking.current();
+    const card = cardRef.current;
+    const point = pointerPosition.current;
+    if (!card || !point || !window.matchMedia("(hover: hover)").matches || !card.contains(document.elementFromPoint(point.x, point.y))) return;
+    card.setAttribute("data-hover-return", "");
+    const clear = () => {
+      card.removeAttribute("data-hover-return");
+      window.removeEventListener("pointermove", clear);
+      window.removeEventListener("pointerdown", clear);
+      window.removeEventListener("scroll", clear, true);
+    };
+    window.addEventListener("pointermove", clear);
+    window.addEventListener("pointerdown", clear);
+    window.addEventListener("scroll", clear, true);
+    stopTracking.current = clear;
+  }
+
+  return <article ref={cardRef} className={`application-card${card.show_female_tag ? " has-female-tag" : ""}`}
+    onPointerDownCapture={(event) => {
+      pointer.current = { x: event.clientX, y: event.clientY, moved: false };
+      if (event.pointerType === "mouse" || event.pointerType === "pen") pointerPosition.current = { x: event.clientX, y: event.clientY };
+    }}
     onPointerMoveCapture={(event) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") pointerPosition.current = { x: event.clientX, y: event.clientY };
       if (pointer.current && Math.hypot(event.clientX - pointer.current.x, event.clientY - pointer.current.y) > 8) pointer.current.moved = true;
     }}
     onClick={(event) => {
       const target = event.target as HTMLElement;
       if (target.closest("dialog") || (target.closest("a, button") && target !== triggerRef.current)) return;
       if (event.detail !== 0 && pointer.current?.moved) return;
-      dialogRef.current?.showModal();
+      openedByPointer.current = event.detail !== 0;
+      const dialog = dialogRef.current;
+      if (!dialog || dialog.open) return;
+      trackPointer();
+      dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>(".message-dialog-close")?.focus();
     }}>
-    <button ref={triggerRef} className="card-open" aria-label={`Open original messages for ${card.display_name ?? "Name Not Stated"}`} />
+    <button ref={triggerRef} className="card-open"
+      onBlur={(event) => event.currentTarget.removeAttribute("data-pointer-return")}
+      onKeyDown={(event) => event.currentTarget.removeAttribute("data-pointer-return")} aria-label={`Open original messages for ${card.display_name ?? "Name Not Stated"}`} />
     <SourceMark source={card.source} />
     <div className="card-meta">
       <time className="received" dateTime={card.received_at}>{receivedDate.format(new Date(card.received_at))}</time>
@@ -75,7 +126,7 @@ export function ApplicationCard({ card, children }: { card: Card; children?: Rea
       <div><dt>Work or Studies</dt><dd>{card.work_or_studies ?? "—"}</dd></div>
     </dl>
     <p className="profile-summary" tabIndex={0} aria-label="Applicant summary">{card.summary}</p>
-    <OriginalMessages card={card} dialogRef={dialogRef} triggerRef={triggerRef} />
+    <OriginalMessages card={card} dialogRef={dialogRef} triggerRef={triggerRef} openedByPointer={openedByPointer} restoreHover={restoreHover} />
     {children}
   </article>;
 }
