@@ -271,7 +271,7 @@ for (const { action, drag, reducedMotion } of swipeCases) {
       expect(requests).toBe(1);
       console.log(`${action} ${drag ? "drag" : reducedMotion}: readable ${Math.round(readable - started)} ms after the request began`);
       await expect(next.locator("..")).toHaveAttribute("data-tested-card", "true");
-      await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toBeVisible();
+      await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toHaveCount(0);
       await expect(like).toBeDisabled();
       await expect(undo).toBeDisabled();
       await next.getByText("Original Message").click();
@@ -320,7 +320,7 @@ test("a lone skip keeps the card visible and voting waits for confirmed empty", 
   gate = holdReview();
   try {
     await like.click();
-    await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Saving decision…" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "You’re Caught Up" })).toHaveCount(0);
   } finally {
     gate.release();

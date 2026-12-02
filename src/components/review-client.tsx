@@ -178,7 +178,6 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       </div>
     </> : !locked &&
       <div className="empty"><h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
-    <p role="status" className={current ? "swipe-save-status" : pending ? "empty" : undefined}>{pending ? "Saving decision…" : ""}</p>
   </section>;
 
   const liked = view === "liked";
