@@ -5,7 +5,7 @@ import { ViewportPlaceholders } from "./viewport-placeholders";
 const titles = { dashboard: "Dashboard", decisions: "My Decisions", household: "Manage Household", swipe: "Swipe" };
 
 export function PageLoading({ page }: { page: keyof typeof titles }) {
-  return <div className={page === "swipe" ? "loading-swipe-page" : undefined}>
+  return <div className={page === "swipe" ? "loading-swipe-page" : page === "household" ? undefined : "loading-page"}>
     <span role="status" className="screen-reader-only">Loading {titles[page]}</span>
     {page === "swipe" ? <section className="swipe-wrap">
       <div className="swipe-stage"><div className="loading-panel loading-card" aria-hidden="true" /></div>

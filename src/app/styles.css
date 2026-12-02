@@ -67,8 +67,8 @@ p { line-height: 1.6; }
 .loading-ranking-row { height: var(--ranking-row-height); border-radius: 12px; }
 .loading-measure { position: absolute; top: 0; width: 1px; visibility: hidden; pointer-events: none; }
 .card-grid > .loading-measure { top: var(--card-grid-inset); }
-.loading-volume { min-height: 262px; }
-.loading-coverage { min-height: 236px; }
+.loading-volume { min-height: 267px; }
+.loading-coverage { min-height: 260px; }
 .loading-invite { min-height: 280px; }
 .loading-recovery { min-height: 203px; }
 .loading-roster { min-height: 190px; background: #ebe8e7; }
@@ -77,7 +77,7 @@ p { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .loading-panel { animation: none; } }
 .content:has(> .swipe-wrap, > .loading-swipe-page) { padding-block: 50px 24px; }
 .content > h1:not(.screen-reader-only), .page-heading { margin-bottom: 34px; }
-.content:has(> h1.screen-reader-only, > .page-heading) { padding-top: 28px; }
+.content:has(> h1.screen-reader-only, > .page-heading, > .loading-page) { padding-top: 28px; }
 .swipe-wrap { max-width: 490px; margin: 0 auto; }
 .swipe-wrap > :is(.form-error, .outline) { margin-bottom: 40px; }
 .undo { position: absolute; z-index: 2; top: 10px; left: 13px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); }
@@ -215,9 +215,10 @@ summary::-webkit-details-marker { display: none; }
   .signout span { display: none; }
   .content { padding: 33px 18px 50px; }
   .content:has(> .swipe-wrap, > .loading-swipe-page) { padding-block: 44px 16px; }
-  .content:has(> h1.screen-reader-only, > .page-heading) { padding-top: 22px; }
+  .content:has(> h1.screen-reader-only, > .page-heading, > .loading-page) { padding-top: 22px; }
   .card-grid { --placeholder-columns: 1; }
   .panel-grid { grid-template-columns: 1fr; }
+  .loading-volume { min-height: 293px; }
   .application-card, .application-card.has-female-tag { padding: 52px 19px 19px; }
   .swipe-actions { gap: 7px; margin-top: 18px; }
 }
