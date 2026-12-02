@@ -52,7 +52,7 @@ Keep the shared header visible while signed-in page content scrolls. On phones, 
 
 One daily application volume chart shows WGZimmer and Flatfox series. It counts the earliest qualifying email for each application. Use Europe/Zurich local dates for the card and daily volume chart. A second chart has two groups, **Reviewed** and **Unreviewed**, with side-by-side bars for **All** and **You** in distinct colors. Under **All**, Reviewed means at least one active roommate has a current Like or Dislike, and Unreviewed means nobody in the household has one. Under **You**, use the viewer's vote only. A Skip remains unreviewed. Each series adds up to the number of applicants.
 
-The candidate list sorts by likes, highest first. For equal likes, sort by earliest qualifying email received. The Dashboard shows like and dislike totals before or after the viewer votes. The swipe cards omit vote totals. A viewer can see named votes for an applicant only while they have a current Like or Dislike for that applicant.
+The candidate list sorts by likes, highest first. For an equal number of likes, fewer dislikes rank higher. For an equal number of likes and dislikes, sort by earliest qualifying email received. The Dashboard shows like and dislike totals before or after the viewer votes. The swipe cards omit vote totals. A viewer can see named votes for an applicant only while they have a current Like or Dislike for that applicant.
 
 ## Database design
 
