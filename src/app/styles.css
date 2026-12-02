@@ -72,7 +72,8 @@ p { line-height: 1.6; }
 .loading-invite { min-height: 280px; }
 .loading-recovery { min-height: 203px; }
 .loading-roster { min-height: 190px; background: #ebe8e7; }
-.loading-tabs span { padding: 7px 16px; color: var(--muted); font-weight: 660; }
+.loading-tabs span { padding: 7px 16px; color: var(--muted); font-weight: 660; border-radius: 30px; }
+.loading-tabs span[data-selected] { color: white; background: var(--ink); }
 @keyframes loading-pulse { 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .loading-panel { animation: none; } }
 .content:has(> .swipe-wrap, > .loading-swipe-page) { padding-block: 50px 24px; }

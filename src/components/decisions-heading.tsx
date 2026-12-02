@@ -16,7 +16,7 @@ export function DecisionsHeading({ view }: { view?: "liked" | "disliked" }) {
         {filter.label}<NavigationStatus label={`${filter.label} applications`} />
       </Link>)}
     </div> : <div className="segmented loading-tabs" aria-hidden="true">
-      {filters.map((filter) => <span key={filter.view}>{filter.label}</span>)}
+      {filters.map((filter) => <span key={filter.view} data-selected={filter.view === "liked" || undefined}>{filter.label}</span>)}
     </div>}
   </div>;
 }
