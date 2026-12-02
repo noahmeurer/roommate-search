@@ -17,6 +17,10 @@ type ReviewInput = {
   surface: "swipe" | "my_decisions";
 };
 
+const coveredScale = 0.95;
+// Keeps the covered card's top edge in place; 414 matches --application-card-height.
+const coveredLift = -(1 - coveredScale) * 414 / 2;
+
 async function sendReview(input: ReviewInput) {
   const response = await fetch("/api/review", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
@@ -143,12 +147,11 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  const undo = <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
+    disabled={!state.undo_event_id || locked} onClick={() => perform("undo")}><RotateCcw size={18} /></button>;
+
   if (swipe) return <section className="swipe-wrap">
-    <div className="swipe-head">
-      <button className="undo" aria-label="Undo last swipe" title="Undo last swipe"
-        disabled={!state.undo_event_id || locked} onClick={() => perform("undo")}><RotateCcw size={19} /> <span>Undo</span></button>
-      <h1>Swipe</h1>
-    </div>
+    <h1 className="screen-reader-only">Swipe</h1>
     {error && <p role="alert" className="form-error">{error}</p>}
     {retry && <button className="outline" disabled={pending} onClick={() => perform(retry.action, undefined, retry)}>Retry Save</button>}
     {current ? <>
@@ -162,6 +165,9 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             inert={covered || leaving}
             aria-hidden={covered || leaving ? true : undefined}
             style={covered ? undefined : { x, rotate }}
+            initial={false}
+            animate={covered ? { scale: coveredScale, y: coveredLift } : { scale: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
             drag={covered || locked ? false : "x"}
             dragControls={covered ? undefined : dragControls}
             dragListener={false}
@@ -184,12 +190,13 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
           >
             <ApplicationCard card={card} />
             {!covered && <motion.div className="swipe-tint" aria-hidden style={{ backgroundColor: tint }} />}
+            {undo}
           </motion.div>;
         })}
       </div>
       <SwipeActions disabled={locked} onDecision={(action) => void perform(action, current)} />
     </> : !locked &&
-      <div className="empty"><h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
+      <div className="empty">{undo}<h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
   </section>;
 
   const liked = view === "liked";

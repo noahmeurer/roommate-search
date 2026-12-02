@@ -9,14 +9,14 @@ const filters = [
 
 export function DecisionsHeading({ view }: { view?: "liked" | "disliked" }) {
   return <div className="page-heading">
-    <h1>My Decisions</h1>
+    <h1 className="screen-reader-only">My Decisions</h1>
     {view ? <div className="segmented" role="group" aria-label="Decision Type">
       {filters.map((filter) => <Link key={filter.view} href={filter.href}
         aria-label={filter.label} aria-current={view === filter.view ? "page" : undefined}>
         {filter.label}<NavigationStatus label={`${filter.label} applications`} />
       </Link>)}
     </div> : <div className="segmented loading-tabs" aria-hidden="true">
-      {filters.map((filter) => <span key={filter.view}>{filter.label}</span>)}
+      {filters.map((filter) => <span key={filter.view} data-selected={filter.view === "liked" || undefined}>{filter.label}</span>)}
     </div>}
   </div>;
 }
