@@ -7,6 +7,8 @@
   --muted: #686464;
   --plum: #5a2b68;
   --plum-light: #f3edf6;
+  --superlike-bg: #dcefff;
+  --superlike-ink: #174e82;
   --pink: #f9e7ef;
   --sage: #e5eee9;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -85,6 +87,7 @@ p { line-height: 1.6; }
 .swipe-wrap > :is(.form-error, .outline) { margin-bottom: 40px; }
 .undo { position: absolute; z-index: 2; top: 10px; left: 13px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); }
 .undo:disabled { color: var(--muted); }
+.skip-card { left: 47px; }
 .undo:hover:not(:disabled) { color: var(--plum); }
 .outline:hover { background: var(--plum-light); }
 .swipe-stage { position: relative; isolation: isolate; }
@@ -151,7 +154,11 @@ summary::-webkit-details-marker { display: none; }
 .vote-button:hover:not(:disabled) { box-shadow: 0 4px 10px #16111622; }
 .vote-button.like { color: white; background: var(--plum); border-color: var(--plum); }
 .vote-button.dislike { background: #fff4f2; color: #813733; border-color: #eddbd6; }
-.vote-button.skip { color: var(--muted); }
+.superlike-slot { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.superlike-slot small { font-size: .72rem; color: var(--muted); }
+.vote-button.superlike { width: 48px; height: 48px; min-height: 0; border: 0; border-radius: 50%; transform: translateY(-7px); background: var(--superlike-bg); color: var(--superlike-ink); box-shadow: 0 3px 8px #174e8224; }
+.decision-star { display: grid; place-items: center; }
+.decision-star[aria-pressed=true] { background: var(--superlike-bg); color: var(--superlike-ink); }
 .empty { position: relative; background: white; border: 1px solid var(--border); border-radius: 20px; text-align: center; padding: 45px 20px; }
 .empty :is(p,a) { margin-top: 10px; display: block; }
 .page-heading { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
@@ -193,6 +200,13 @@ summary::-webkit-details-marker { display: none; }
 .candidate > summary > .source-mark { width: 32px; height: 32px; font-size: .75rem; border-width: 2px; box-shadow: none; }
 .candidate > summary > .source-mark img { width: 19px; height: 19px; }
 .ranking-votes { display: flex; margin-left: auto; gap: 10px; }
+.star-badge { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: var(--superlike-bg); color: var(--superlike-ink); }
+.star-badge sup { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; padding-inline: 2px; display: grid; place-items: center; border-radius: 50%; background: white; color: black; font-size: 10px; box-shadow: 0 1px 3px #0002; }
+.named-star { color: var(--superlike-ink); vertical-align: middle; }
+.star-badge { position: relative; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: var(--superlike-bg, #ccecff); color: var(--superlike-ink, #175578); }
+.star-badge sup { position: absolute; top: -5px; right: -5px; padding: 0 2px; min-width: 14px; height: 14px; border: 1px solid var(--border); border-radius: 99px; background: white; color: black; font: 600 10px/12px system-ui; text-align: center; }
+.named-star { color: var(--superlike-ink, #175578); vertical-align: -2px; }
+.candidate > summary > b { min-width: 0; overflow-wrap: anywhere; }
 .ranking-votes span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .female-indicator { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--pink); color: #713452; font-size: .7rem; font-weight: 700; }
 .rank-card { border-top: 1px solid var(--border); padding: 8px 19px 19px; }
@@ -235,6 +249,7 @@ summary::-webkit-details-marker { display: none; }
   .loading-volume { min-height: 293px; }
   .application-card, .application-card.has-female-tag { padding: 52px 19px 19px; }
   .swipe-actions { gap: 7px; margin-top: 18px; }
+  .swipe-wrap { --application-card-height: clamp(245px, calc(100dvh - 247px), 414px); }
 }
 
 .account { position: relative; justify-self: end; }

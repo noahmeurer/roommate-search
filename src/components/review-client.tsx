@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, SkipForward, Star } from "lucide-react";
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SwipeActions } from "./swipe-actions";
@@ -42,13 +42,14 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   const [pending, setPending] = useState(false);
   const [phase, setPhase] = useState<"leaving" | "advanced" | null>(null);
   const [entering, setEntering] = useState<Card | null>(null);
-  const lastSwipe = useRef<{ card: Card; direction: 1 | -1 | 0 } | null>(null);
-  const entry = useRef<{ direction: 1 | -1 | 0; done: () => void } | null>(null);
+  const lastSwipe = useRef<{ card: Card; direction: 1 | -1 | 0 | "up" } | null>(null);
+  const entry = useRef<{ direction: 1 | -1 | 0 | "up"; done: () => void } | null>(null);
   const [retry, setRetry] = useState<ReviewInput | null>(null);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
   const mounted = useRef(false);
   const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const opacity = useMotionValue(1);
   const rotate = useTransform(x, [-200, 200], [-7, 7]);
   const tint = useTransform(x, [-120, 0, 120], ["rgba(190, 60, 70, .2)", "rgba(190, 60, 70, 0)", "rgba(50, 150, 95, .2)"]);
@@ -68,6 +69,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   useLayoutEffect(() => {
     const pendingEntry = entry.current;
     entry.current = null;
+    y.jump(0);
     if (!pendingEntry) {
       x.jump(0);
       return;
@@ -77,11 +79,14 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       x.jump(0);
       opacity.jump(0);
       void animate(opacity, 1, { duration: 0.18, ease: "easeOut" }).then(done);
+    } else if (direction === "up") {
+      y.jump(-window.innerHeight);
+      void animate(y, 0, { duration: 0.3, ease: "easeOut" }).then(done);
     } else {
       x.jump(direction * (window.innerWidth + 200));
       void animate(x, 0, { duration: 0.3, ease: "easeOut" }).then(done);
     }
-  }, [current?.id, x, opacity]);
+  }, [current?.id, x, y, opacity]);
   useLayoutEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -104,8 +109,9 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     dragControls.cancel();
     if (action !== "skip" && !reduceMotion) {
       setPhase("leaving");
-      const direction = action === "like" ? 1 : -1;
-      await animate(x, direction * (window.innerWidth + 200), { duration: 0.22, ease: "easeIn" });
+      if (action === "superlike") x.jump(0);
+      await animate(action === "superlike" ? y : x, action === "superlike" ? -window.innerHeight :
+        (action === "like" ? 1 : -1) * (window.innerWidth + 200), { duration: 0.22, ease: "easeIn" });
     }
     setPhase("advanced");
   }
@@ -154,11 +160,12 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
       setError("Couldn’t confirm the decision. Retry the save or refresh before voting again.");
     } else {
       x.jump(0);
+      y.jump(0);
       setPhase(null);
       setEntering(null);
       setRetry(null);
-      lastSwipe.current = result.status === "saved" && swipe && card && (action === "like" || action === "dislike" || action === "skip")
-        ? { card, direction: action === "like" ? 1 : action === "dislike" ? -1 : 0 } : null;
+      lastSwipe.current = result.status === "saved" && swipe && card && (action === "like" || action === "dislike" || action === "skip" || action === "superlike")
+        ? { card, direction: action === "superlike" ? "up" : action === "like" ? 1 : action === "dislike" ? -1 : 0 } : null;
       if (result.status === "saved" || result.status === "conflict") {
         if (result.state) setState(result.state);
         if (result.status === "conflict") setError("This decision changed in another tab. The queue is up to date.");
@@ -191,7 +198,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
   if (swipe) return <section className="swipe-wrap">
     <h1 className="screen-reader-only">Swipe</h1>
     {error && <p role="alert" className="form-error">{error}</p>}
-    {retry && <button className="outline" disabled={pending} onClick={() => perform(retry.action, undefined, retry)}>Retry Save</button>}
+    {retry && <button className="outline" disabled={pending} onClick={() => perform(retry.action, state.cards.find((card) => card.id === retry.applicant), retry)}>Retry Save</button>}
     {current ? <>
       <div className="swipe-stage">
         {cards.map((card, index) => {
@@ -202,7 +209,7 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             className={covered ? "covered-card" : "drag-card"}
             inert={covered || leaving}
             aria-hidden={covered || leaving ? true : undefined}
-            style={covered ? undefined : { x, rotate, opacity }}
+            style={covered ? undefined : { x, translateY: y, rotate, opacity }}
             initial={false}
             animate={covered ? { scale: coveredScale, y: coveredLift } : { scale: 1, y: 0 }}
             transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
@@ -231,10 +238,12 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
             <ApplicationCard card={card} />
             {!covered && <motion.div className="swipe-tint" aria-hidden style={{ backgroundColor: tint }} />}
             {undo}
+            <button className="undo skip-card" aria-label="Skip" title="Skip" disabled={locked}
+              onClick={() => perform("skip", card)}><SkipForward size={18} /></button>
           </motion.div>;
         })}
       </div>
-      <SwipeActions disabled={locked} onDecision={(action) => void perform(action, current)} />
+      <SwipeActions disabled={locked} remaining={state.superlikes_remaining} onDecision={(action) => void perform(action, current)} />
     </> : !locked &&
       <div className="empty">{undo}<h2>You’re Caught Up</h2><p>New applications will appear here.</p><Link href="/my-decisions">Open My Decisions</Link></div>}
   </section>;
@@ -245,6 +254,10 @@ export function ReviewClient({ initial, view }: { initial: ReviewState; view: Ex
     {state.cards.length === 0 ? <div className="empty"><h2>No {liked ? "Liked" : "Disliked"} Applications</h2><Link href="/swipe">Open Swipe</Link></div> :
       <CardHoverScope as="div" className="card-grid">{state.cards.map((card) => <ApplicationCard key={card.id} card={card}>
         <div className="card-actions">
+          {liked && <button className="outline decision-star" aria-label={card.superliked ? "Remove Superlike" : "Add Superlike"}
+            title={card.superliked ? "Remove Superlike" : "Add Superlike"} aria-pressed={card.superliked}
+            disabled={pending || (!card.superliked && !state.superlikes_remaining)}
+            onClick={() => perform(card.superliked ? "unsuperlike" : "superlike", card)}><Star size={18} fill={card.superliked ? "currentColor" : "none"} /></button>}
           <button className="outline" disabled={pending} onClick={() => perform(liked ? "dislike" : "like", card)}>{liked ? "Dislike" : "Like"}</button>
           <button className="text-button" disabled={pending} onClick={() => perform("clear", card)}>Return to Queue</button>
         </div>

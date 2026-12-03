@@ -421,6 +421,7 @@ function holdReview() {
 const swipeCases = [
   { action: "Like", drag: true, reducedMotion: "no-preference" },
   { action: "Dislike", drag: false, reducedMotion: "no-preference" },
+  { action: "Superlike", drag: false, reducedMotion: "no-preference" },
   { action: "Skip", drag: false, reducedMotion: "no-preference" },
   { action: "Like", drag: false, reducedMotion: "reduce" },
 ] as const;

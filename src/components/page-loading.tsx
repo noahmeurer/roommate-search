@@ -9,7 +9,7 @@ export function PageLoading({ page }: { page: keyof typeof titles }) {
     <span role="status" className="screen-reader-only">Loading {titles[page]}</span>
     {page === "swipe" ? <section className="swipe-wrap">
       <div className="swipe-stage"><div className="loading-panel loading-card" aria-hidden="true" /></div>
-      <SwipeActions disabled />
+      <SwipeActions disabled remaining={null} />
     </section> : page === "decisions" ? <>
       <DecisionsHeading />
       <DecisionsPlaceholders />
