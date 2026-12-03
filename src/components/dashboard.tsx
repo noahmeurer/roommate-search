@@ -1,4 +1,4 @@
-import { ChevronDown, Heart, X } from "lucide-react";
+import { ChevronDown, Heart, Star, X } from "lucide-react";
 import { ScrollToEnd } from "./scroll-to-end";
 import { ApplicationCard, CardHoverScope, SourceMark } from "./cards";
 import type { ReviewState } from "@/lib/types";
@@ -60,6 +60,10 @@ export function DashboardContents({ state }: { state: ReviewState }) {
           <summary>
             <SourceMark source={card.source} />
             <b>{card.display_name ?? "Name Not Stated"}</b>
+            {!!card.superlikes && <span className="star-badge" role="img" aria-label={`${card.superlikes} ${card.superlikes === 1 ? "Superlike" : "Superlikes"}`}>
+              <Star size={15} fill="currentColor" aria-hidden="true" />
+              {card.superlikes > 1 && <sup>{card.superlikes}</sup>}
+            </span>}
             {card.show_female_tag && <span className="female-indicator" aria-label="Female">F</span>}
             <span className="ranking-votes">
               <span aria-label={`${card.likes} likes`}><Heart size={17} /> {card.likes}</span>
@@ -69,7 +73,9 @@ export function DashboardContents({ state }: { state: ReviewState }) {
           </summary>
           <div className="rank-card">
             {card.named_votes && <section className="named-votes"><h3>Roommate Decisions</h3>
-              <ul>{card.named_votes.map((vote, i) => <li key={i}>{vote.name} <span>{vote.state === "liked" ? "Liked" : "Disliked"}</span></li>)}</ul>
+              <ul>{card.named_votes.map((vote, i) => <li key={i}>{vote.name} <span>{vote.superliked
+                ? <><Star className="named-star" size={14} fill="currentColor" aria-hidden="true" /> Superliked</>
+                : vote.state === "liked" ? "Liked" : "Disliked"}</span></li>)}</ul>
             </section>}
             <ApplicationCard card={card} />
           </div>

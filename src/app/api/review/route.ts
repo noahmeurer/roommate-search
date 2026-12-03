@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 const views = z.enum(["swipe", "liked", "disliked", "dashboard"]);
 const action = z.object({
   applicant: z.string().uuid().nullable(), operation: z.string().uuid(),
-  action: z.enum(["like", "dislike", "skip", "clear", "undo"]),
+  action: z.enum(["like", "superlike", "unsuperlike", "dislike", "skip", "clear", "undo"]),
   surface: z.enum(["swipe", "my_decisions"]), expected: z.number().int().positive().nullable(),
   view: views,
 });

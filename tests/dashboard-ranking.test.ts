@@ -17,14 +17,16 @@ const card: Card = {
   messages: [{ id: "m", received_at: "2026-12-01T12:00:00Z", body_text: "Hello", has_attachment: false }],
   last_event_id: null,
   state: "undecided",
+  superliked: false,
   likes: 1,
   dislikes: 0,
-  named_votes: [{ name: "Noah", state: "liked" }, { name: "Bea", state: "disliked" }],
+  named_votes: [{ name: "Noah", state: "liked", superliked: true }, { name: "Bea", state: "disliked", superliked: false }],
 };
 
-function markup(namedVotes: Card["named_votes"]) {
+function markup(namedVotes: Card["named_votes"], superlikes = 0) {
   const state: ReviewState = {
-    cards: [{ ...card, named_votes: namedVotes }],
+    cards: [{ ...card, superlikes, named_votes: namedVotes }],
+    superlikes_remaining: 3,
     undo_event_id: null,
     volume: [],
     coverage: { total: 1, others_reviewed: 1, you_reviewed: 0 },
@@ -45,4 +47,13 @@ test("a ranking row without roommate decisions still shows the full card", () =>
   const rank = html.slice(html.indexOf('class="rank-card"'));
   assert.equal(rank.includes("Roommate Decisions"), false);
   assert.ok(rank.includes('class="application-card'));
+});
+
+test("only multiple Superlikes add a number to the dashboard star", () => {
+  assert.doesNotMatch(markup(null), /class="star-badge"/);
+  const one = markup(card.named_votes, 1);
+  assert.match(one, /aria-label="1 Superlike"/);
+  assert.match(one, / Superliked/);
+  assert.doesNotMatch(one, /<sup>/);
+  assert.match(markup(null, 2), /<sup>2<\/sup>/);
 });
