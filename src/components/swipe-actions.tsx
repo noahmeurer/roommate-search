@@ -14,7 +14,7 @@ export function SwipeActions({ disabled, remaining, onDecision }: {
   return <div className="swipe-actions" aria-label="Review This Applicant">
     {actions.map(({ action, label, Icon }) => action === "superlike" ? <div key={action} className="superlike-slot">
       <button type="button" className="vote-button superlike" aria-label="Superlike" aria-describedby="superlikes-left"
-        disabled={disabled || !remaining} onClick={() => onDecision?.(action)}><Icon fill="currentColor" /></button>
+        disabled={disabled || !remaining} onClick={onDecision && (() => onDecision(action))}><Icon fill="currentColor" /></button>
       <small id="superlikes-left">{remaining ?? "–"}<span className="screen-reader-only"> Superlikes</span> left</small>
     </div> : <button key={action} type="button"
       className={`vote-button ${action}`} disabled={disabled} onClick={onDecision && (() => onDecision(action))}>

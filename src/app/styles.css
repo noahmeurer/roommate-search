@@ -154,9 +154,10 @@ summary::-webkit-details-marker { display: none; }
 .vote-button:hover:not(:disabled) { box-shadow: 0 4px 10px #16111622; }
 .vote-button.like { color: white; background: var(--plum); border-color: var(--plum); }
 .vote-button.dislike { background: #fff4f2; color: #813733; border-color: #eddbd6; }
-.superlike-slot { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.superlike-slot { height: 56px; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .superlike-slot small { font-size: .72rem; color: var(--muted); }
-.vote-button.superlike { width: 48px; height: 48px; min-height: 0; border: 0; border-radius: 50%; transform: translateY(-7px); background: var(--superlike-bg); color: var(--superlike-ink); box-shadow: 0 3px 8px #174e8224; }
+.vote-button.superlike { flex: none; width: 68px; height: 68px; min-height: 0; border: 0; border-radius: 50%; transform: translateY(-6px); background: var(--superlike-bg); color: var(--superlike-ink); box-shadow: 0 3px 8px #174e8224; }
+.vote-button.superlike svg { width: 34px; height: 34px; }
 .decision-star { display: grid; place-items: center; }
 .decision-star[aria-pressed=true] { background: var(--superlike-bg); color: var(--superlike-ink); }
 .empty { position: relative; background: white; border: 1px solid var(--border); border-radius: 20px; text-align: center; padding: 45px 20px; }
