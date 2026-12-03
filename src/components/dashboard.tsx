@@ -67,10 +67,11 @@ export function DashboardContents({ state }: { state: ReviewState }) {
             </span>
             <ChevronDown size={18} />
           </summary>
-          <div className="rank-card"><ApplicationCard card={card} />
+          <div className="rank-card">
             {card.named_votes && <section className="named-votes"><h3>Roommate Decisions</h3>
               <ul>{card.named_votes.map((vote, i) => <li key={i}>{vote.name} <span>{vote.state === "liked" ? "Liked" : "Disliked"}</span></li>)}</ul>
             </section>}
+            <ApplicationCard card={card} />
           </div>
         </details>
       )}
