@@ -1,16 +1,14 @@
 # Roommate Review
 
-Roommate Review is an invite-only app for households choosing a new roommate. It imports applications from WGZimmer and Flatfox emails in Gmail. Roommates can swipe to like, skip, or pass on applicants, open the original messages, and revisit their votes. A shared dashboard shows review progress and ranks candidates by household votes.
+Roommate Review helps households find a new roommate by automatically importing applications from WGZimmer and Flatfox, two widely used sites for finding a room in Zurich. Everyone in the household sees new applicants in the order they arrive and can track how many applications are coming in. Roommates can read the original messages, swipe to vote, and see how candidates rank on a shared dashboard.
 
 <p>
   <a href="docs/images/applicant-review.png"><img src="docs/images/applicant-review.png" width="22%" alt="Mobile applicant card with Dislike, Skip, and Like controls"></a>
   <a href="docs/images/household-dashboard.png"><img src="docs/images/household-dashboard.png" width="74%" alt="Household dashboard with application volume, review coverage, and candidate rankings"></a>
 </p>
 
-The screenshots show fictional applicants from a local test run.
-
 ## Deployment
 
-Vercel hosts the Next.js app. Supabase handles sign-in and stores applications, messages, and votes. A separate intake agent connects over the Model Context Protocol to process incoming Gmail messages.
+Vercel hosts the Next.js app. Supabase handles invite-only sign-in and stores applications, messages, and votes.
 
-For a new deployment, apply the migrations in `supabase/migrations`, disable public sign-up in Supabase, and use `.env.example` to configure the server environment in Vercel. The organizer invites other household members.
+During an active search, an hourly automation on the OpenAI platform starts the intake agent. The agent calls the app’s authenticated Model Context Protocol endpoint to read new Gmail messages and save applicant cards.
