@@ -7,7 +7,7 @@ export type Membership = {
 };
 export type Source = "flatfox" | "wgzimmer";
 export type View = "swipe" | "liked" | "disliked" | "dashboard";
-export type ReviewAction = "like" | "dislike" | "skip" | "clear" | "undo";
+export type ReviewAction = "like" | "superlike" | "unsuperlike" | "dislike" | "skip" | "clear" | "undo";
 export type Message = { id: string; received_at: string; body_text: string; has_attachment: boolean };
 export type Card = {
   id: string;
@@ -23,9 +23,12 @@ export type Card = {
   state: "undecided" | "liked" | "disliked";
   likes?: number;
   dislikes?: number;
-  named_votes?: { name: string; state: "liked" | "disliked" }[] | null;
+  superliked: boolean;
+  superlikes?: number;
+  named_votes?: { name: string; state: "liked" | "disliked"; superliked: boolean }[] | null;
 };
 export type ReviewState = {
+  superlikes_remaining: number;
   cards: Card[];
   undo_event_id: number | null;
   volume: { day: string; source: Source; count: number }[] | null;

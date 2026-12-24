@@ -11,8 +11,8 @@ const listing = "10000000-0000-4000-8000-000000000004";
 const mailbox = "10000000-0000-4000-8000-000000000006";
 const ids = { a: "20000000-0000-4000-8000-000000000001", b: "20000000-0000-4000-8000-000000000002", c: "20000000-0000-4000-8000-000000000003" };
 const migrations = new URL("../supabase/migrations/", import.meta.url);
-type Card = { id: string; likes?: number; dislikes?: number; last_event_id: number | null; named_votes?: { name: string; state: string }[] | null };
-type State = { cards: Card[]; undo_event_id: number | null; coverage: { others_reviewed: number; you_reviewed: number; total: number } };
+type Card = { id: string; likes?: number; dislikes?: number; superlikes?: number; superliked: boolean; last_event_id: number | null; named_votes?: { name: string; state: string; superliked: boolean }[] | null };
+type State = { cards: Card[]; superlikes_remaining: number; undo_event_id: number | null; coverage: { others_reviewed: number; you_reviewed: number; total: number } };
 
 async function database() {
   const db = await PGlite.create();
@@ -44,9 +44,9 @@ async function state(db: PGlite, view = "swipe") {
   const { rows } = await db.query<{ result: State }>("select public.review_state($1,$2) result", [home,view]);
   return rows[0].result;
 }
-async function vote(db: PGlite, applicant: string | null, action: string, expected: number | null, surface = "swipe") {
+async function vote(db: PGlite, applicant: string | null, action: string, expected: number | null, surface = "swipe", operation = randomUUID()) {
   const { rows } = await db.query<{ result: { status: string } }>(
-    "select public.apply_review($1,$2,$3,$4,$5,$6) result", [home,applicant,randomUUID(),action,surface,expected]);
+    "select public.apply_review($1,$2,$3,$4,$5,$6) result", [home,applicant,operation,action,surface,expected]);
   return rows[0].result.status;
 }
 
@@ -89,7 +89,7 @@ test("dashboard hides named votes until the viewer votes and stops serving a rev
     await vote(db,ids.a,"dislike",null);
     assert.deepEqual((await state(db,"dashboard")).coverage,{total:1,others_reviewed:1,you_reviewed:1});
     assert.deepEqual((await state(db,"dashboard")).cards[0].named_votes,[
-      {name:"First Reviewer",state:"liked"},{name:"Second Reviewer",state:"disliked"},
+      {name:"First Reviewer",state:"liked",superliked:false},{name:"Second Reviewer",state:"disliked",superliked:false},
     ]);
     await db.exec("reset role");
     await db.query("update public.memberships set active=false where user_id=$1",[roommate]);
@@ -132,6 +132,63 @@ test("dashboard ranks fewer dislikes above more dislikes when likes are equal, a
       { id: ids.b, likes: 0, dislikes: 2 },
     ]);
     assert.deepEqual((await state(db)).cards.map((card) => card.id), [ids.b, oneDislike]);
+  } finally { await db.close(); }
+});
+
+test("a full allowance rejects a fourth star; undo frees one and replay cannot spend it again", async () => {
+  const db = await database();
+  const fourth = randomUUID(), operation = randomUUID();
+  try {
+    for (const id of [...Object.values(ids), fourth]) await addCard(db,id,"2026-11-28T10:00:00Z");
+    await actor(db, first);
+    for (const id of [ids.a,ids.b]) assert.equal(await vote(db,id,"superlike",null),"saved");
+    assert.equal(await vote(db,ids.c,"superlike",null,"swipe",operation),"saved");
+    const full = await state(db);
+    assert.equal(full.superlikes_remaining,0);
+    assert.equal(await vote(db,fourth,"superlike",null),"conflict");
+    assert.deepEqual(await state(db),full);
+    assert.equal(await vote(db,null,"undo",full.undo_event_id),"saved");
+    assert.equal(await vote(db,ids.c,"superlike",null,"swipe",operation),"saved");
+    const undone = await state(db);
+    assert.equal(undone.superlikes_remaining,1);
+    assert.equal(undone.cards[0].id,ids.c);
+    assert.equal(undone.cards[0].superliked,false);
+    assert.equal(await vote(db,fourth,"superlike",null),"saved");
+    await actor(db,roommate);
+    assert.equal((await state(db)).superlikes_remaining,3);
+    assert.equal((await state(db,"dashboard")).cards[0].named_votes,null);
+  } finally { await db.close(); }
+});
+
+test("ranking prioritizes any star, not star count, and removing stars preserves likes", async () => {
+  const db = await database();
+  try {
+    for (const [i,id] of Object.values(ids).entries()) await addCard(db,id,`2026-11-28T1${i}:00:00Z`);
+    for (const user of [first,roommate]) {
+      await actor(db,user);
+      for (const id of Object.values(ids)) {
+        const star = id===ids.c || (id===ids.b && user===first);
+        assert.equal(await vote(db,id,star ? "superlike" : "like",null),"saved");
+      }
+    }
+    const ranking = async () => (await state(db,"dashboard")).cards.map(c => [c.id,c.likes,c.superlikes]);
+    assert.deepEqual(await ranking(),[[ids.b,2,1],[ids.c,2,2],[ids.a,2,0]]);
+    for (const user of [first,roommate]) {
+      await actor(db,user);
+      const card = (await state(db,"liked")).cards.find(c => c.id===ids.c)!;
+      assert.equal(card.superliked,true);
+      assert.equal(card.superlikes,undefined);
+      assert.equal(await vote(db,ids.c,"unsuperlike",card.last_event_id,"my_decisions"),"saved");
+      if (user===first) {
+        assert.deepEqual(await ranking(),[[ids.b,2,1],[ids.c,2,1],[ids.a,2,0]]);
+        const votes = (await state(db,"dashboard")).cards[1].named_votes;
+        assert.deepEqual(votes?.map(v=>v.superliked),[false,true]);
+      }
+    }
+    assert.deepEqual(await ranking(),[[ids.b,2,1],[ids.a,2,0],[ids.c,2,0]]);
+    const card = (await state(db,"liked")).cards.find(c => c.id===ids.c)!;
+    assert.equal(await vote(db,ids.c,"superlike",card.last_event_id,"my_decisions"),"saved");
+    assert.deepEqual(await ranking(),[[ids.b,2,1],[ids.c,2,1],[ids.a,2,0]]);
   } finally { await db.close(); }
 });
 
